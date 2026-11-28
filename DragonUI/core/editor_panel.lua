@@ -133,6 +133,7 @@ local function MoveSelectedTo(x, y)
     if addon.EditableFrames then
         for _, frameData in pairs(addon.EditableFrames) do
             if frameData.frame == selectedEditorFrame then
+                addon.MarkWidgetMoved(frameData.configPath)
                 if frameData.configPath and #frameData.configPath == 2 then
                     addon.SaveUIFramePosition(frameData.frame, frameData.configPath[1], frameData.configPath[2])
                 elseif frameData.configPath then
@@ -292,7 +293,8 @@ local DETACHED_RESET = {
     Debuffs = true, buffs = true, durability = true,
 }
 -- The rest of a widgets entry (e.g. lfgframe.tooltip_position) is a setting, not part of the position.
-local POSITION_FIELDS = { "anchor", "relativePoint", "posX", "posY", "custom_position" }
+-- user_moved is cleared by a reset too (defaults never carry it).
+local POSITION_FIELDS = { "anchor", "relativePoint", "posX", "posY", "custom_position", "user_moved" }
 
 local function WidgetDefault(frameData)
     local path = frameData.configPath
@@ -308,7 +310,8 @@ end
 local function IsWidgetAtDefault(key, default)
     local saved = addon.db.profile.widgets and addon.db.profile.widgets[key]
     if not saved then return true end
-    if (saved.anchor or "CENTER") == (default.anchor or "CENTER")
+    if not saved.user_moved
+        and (saved.anchor or "CENTER") == (default.anchor or "CENTER")
         and math.abs((tonumber(saved.posX) or 0) - default.posX) <= 1
         and math.abs((tonumber(saved.posY) or 0) - default.posY) <= 1
         and (saved.custom_position and true or false) == (default.custom_position and true or false) then

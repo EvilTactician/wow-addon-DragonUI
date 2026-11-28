@@ -278,6 +278,7 @@ function addon.CreateUIFrame(width, height, frameName)
         for name, frameData in pairs(addon.EditableFrames) do
             if frameData.frame == self then
                 -- Save position automatically
+                addon.MarkWidgetMoved(frameData.configPath)
                 if frameData.configPath and #frameData.configPath == 2 then
                     addon.SaveUIFramePosition(frameData.frame, frameData.configPath[1], frameData.configPath[2])
                 elseif frameData.configPath then
@@ -471,6 +472,21 @@ end
 -- ============================================================================
 -- POSITION SAVE/LOAD FUNCTIONS
 -- ============================================================================
+
+-- Records that the player placed a widget by hand, so a spot close to a default one isn't read
+-- as "never moved" and replaced by it. Call before saving: the save then keeps the exact spot.
+-- Only widgets entries carry it (other paths, e.g. additional.stance, have no default detection).
+function addon.MarkWidgetMoved(configPath)
+    if not (configPath and addon.db and addon.db.profile) then return end
+    local key = configPath[1]
+    if #configPath == 2 then
+        if key ~= "widgets" then return end
+        key = configPath[2]
+    end
+    addon.db.profile.widgets = addon.db.profile.widgets or {}
+    addon.db.profile.widgets[key] = addon.db.profile.widgets[key] or {}
+    addon.db.profile.widgets[key].user_moved = true
+end
 
 -- Save frame position to database
 function addon.SaveUIFramePosition(frame, configPath1, configPath2)

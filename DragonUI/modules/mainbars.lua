@@ -2584,6 +2584,7 @@ local function ExportBarApi()
         local w = addon.db and addon.db.profile and addon.db.profile.widgets
                   and addon.db.profile.widgets[widgetName]
         if not w then return true end -- No saved position = default
+        if w.user_moved then return false end -- Placed by hand, however close to the default
         if w.anchor and w.anchor ~= "BOTTOM" then return false end
         local savedX = w.posX or known.posX
         local savedY = w.posY or known.posY

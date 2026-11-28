@@ -24,6 +24,7 @@ local WIDGET_POSITION_KEYS = {
     posX = true,
     posY = true,
     custom_position = true,
+    user_moved = true,
 }
 
 local CASTBAR_POSITION_KEYS = {
@@ -364,7 +365,7 @@ end
 
 local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true,
     RIGHT = true, BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
-local FLAGS = { override = true, custom_position = true, manual_position = true }
+local FLAGS = { override = true, custom_position = true, manual_position = true, user_moved = true }
 local FRAME_NAMES = { UIParent = true, TargetFrame = true, FocusFrame = true }
 
 -- Validate every field before Restore writes any part of the active profile.
@@ -491,6 +492,8 @@ function PositionPresets:Restore(snapshot)
             if ShouldSnapshotWidgetKey(key, profile) then
                 profile.widgets[key] = profile.widgets[key] or {}
                 MergeFields(profile.widgets[key], widgetCfg, WIDGET_POSITION_KEYS)
+                -- A preset's widget without the flag was at its default.
+                profile.widgets[key].user_moved = widgetCfg.user_moved
             end
         end
     end
