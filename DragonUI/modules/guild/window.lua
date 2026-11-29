@@ -30,15 +30,17 @@ local TABARD_ICON = "Interface\\Icons\\INV_Shirt_GuildTabard_01"
 -- The guild's own tabard, drawn as the stock guild bank does: GetGuildTabardFileNames gives upper and
 -- lower files for the background, emblem and border. Only the right half of each file is the front
 -- (the left half is another copy), shown as the left quarter and mirrored as the right one; lower
--- quarters are half as tall as upper ones. Background, then border, then emblem on top.
+-- quarters are half as tall as upper ones. The guild bank draws it 4:3; here it fills the square
+-- spot, a third taller, closer to how the tabard looks worn. Background, border, emblem on top.
 local TABARD_LAYERS = { "BACKGROUND", "ARTWORK", "BORDER" }  -- in file order: background, emblem, border
-local TABARD_W = 32                                          -- one quarter's width: 64 x 48 in all
+local TABARD_W = 32                     -- one quarter's width
+local TABARD_UPPER_H = 64 * 2 / 3       -- upper and lower quarters fill the 64 x 64 spot, 2:1
 local TABARD_QUARTERS = {
     -- point, x, y, height, mirrored
-    { "TOPLEFT", 0, 0, TABARD_W, false },
-    { "TOPLEFT", TABARD_W, 0, TABARD_W, true },
-    { "TOPLEFT", 0, -TABARD_W, TABARD_W / 2, false },
-    { "TOPLEFT", TABARD_W, -TABARD_W, TABARD_W / 2, true },
+    { "TOPLEFT", 0, 0, TABARD_UPPER_H, false },
+    { "TOPLEFT", TABARD_W, 0, TABARD_UPPER_H, true },
+    { "TOPLEFT", 0, -TABARD_UPPER_H, TABARD_UPPER_H / 2, false },
+    { "TOPLEFT", TABARD_W, -TABARD_UPPER_H, TABARD_UPPER_H / 2, true },
 }
 
 local REFRESH_ROSTER_EVERY = 20
@@ -265,8 +267,8 @@ local function buildCard(inset)
     -- the icon above stays underneath as the fallback.
     local tabard = CreateFrame("Frame", nil, inset)
     tabard:SetAllPoints(emblem)
-    local art = CreateFrame("Frame", nil, tabard)    -- 64 x 48, centred in the 64 x 64 spot
-    art:SetSize(TABARD_W * 2, TABARD_W * 1.5)
+    local art = CreateFrame("Frame", nil, tabard)    -- the full 64 x 64 spot
+    art:SetSize(TABARD_W * 2, TABARD_UPPER_H * 1.5)
     art:SetPoint("CENTER", tabard, "CENTER", 0, 0)
     card.tabard = {}
     for layer, drawLayer in ipairs(TABARD_LAYERS) do
