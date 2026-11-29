@@ -27,12 +27,18 @@ local ROCK = GU.DIR .. "UI\\ui-background-rock"
 local MARBLE = GU.DIR .. "UI\\ui-background-marble"
 local SIDETAB = GU.DIR .. "UI\\sidetab"
 local TABARD_ICON = "Interface\\Icons\\INV_Shirt_GuildTabard_01"
--- The guild's own tabard: GetGuildTabardFileNames gives upper and lower files for the background,
--- emblem and border, each the left half of its part. Each layer is four quarters, the right ones
--- mirrored; the layers stack in that order through draw layers.
-local TABARD_LAYERS = { "BACKGROUND", "BORDER", "ARTWORK" }
+-- The guild's own tabard, drawn as the stock guild bank does: GetGuildTabardFileNames gives upper and
+-- lower files for the background, emblem and border. Only the right half of each file is the front
+-- (the left half is another copy), shown as the left quarter and mirrored as the right one; lower
+-- quarters are half as tall as upper ones. Background, then border, then emblem on top.
+local TABARD_LAYERS = { "BACKGROUND", "ARTWORK", "BORDER" }  -- in file order: background, emblem, border
+local TABARD_W = 32                                          -- one quarter's width: 64 x 48 in all
 local TABARD_QUARTERS = {
-    { "TOPLEFT", false }, { "TOPRIGHT", true }, { "BOTTOMLEFT", false }, { "BOTTOMRIGHT", true },
+    -- point, x, y, height, mirrored
+    { "TOPLEFT", 0, 0, TABARD_W, false },
+    { "TOPLEFT", TABARD_W, 0, TABARD_W, true },
+    { "TOPLEFT", 0, -TABARD_W, TABARD_W / 2, false },
+    { "TOPLEFT", TABARD_W, -TABARD_W, TABARD_W / 2, true },
 }
 
 local REFRESH_ROSTER_EVERY = 20
@@ -259,14 +265,17 @@ local function buildCard(inset)
     -- the icon above stays underneath as the fallback.
     local tabard = CreateFrame("Frame", nil, inset)
     tabard:SetAllPoints(emblem)
+    local art = CreateFrame("Frame", nil, tabard)    -- 64 x 48, centred in the 64 x 64 spot
+    art:SetSize(TABARD_W * 2, TABARD_W * 1.5)
+    art:SetPoint("CENTER", tabard, "CENTER", 0, 0)
     card.tabard = {}
     for layer, drawLayer in ipairs(TABARD_LAYERS) do
         local quarters = {}
         for q, def in ipairs(TABARD_QUARTERS) do
             local tex = tabard:CreateTexture(nil, drawLayer)
-            tex:SetSize(32, 32)
-            tex:SetPoint(def[1], tabard, def[1], 0, 0)
-            if def[2] then tex:SetTexCoord(1, 0, 0, 1) end
+            tex:SetSize(TABARD_W, def[4])
+            tex:SetPoint(def[1], art, def[1], def[2], def[3])
+            if def[5] then tex:SetTexCoord(1, 0.5, 0, 1) else tex:SetTexCoord(0.5, 1, 0, 1) end
             tex:Hide()
             quarters[q] = tex
         end
