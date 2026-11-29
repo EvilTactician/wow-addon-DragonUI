@@ -27,6 +27,13 @@ local ROCK = GU.DIR .. "UI\\ui-background-rock"
 local MARBLE = GU.DIR .. "UI\\ui-background-marble"
 local SIDETAB = GU.DIR .. "UI\\sidetab"
 local TABARD_ICON = "Interface\\Icons\\INV_Shirt_GuildTabard_01"
+-- The guild's own tabard: GetGuildTabardFileNames gives upper and lower files for the background,
+-- emblem and border, each the left half of its part. Each layer is four quarters, the right ones
+-- mirrored; the layers stack in that order through draw layers.
+local TABARD_LAYERS = { "BACKGROUND", "BORDER", "ARTWORK" }
+local TABARD_QUARTERS = {
+    { "TOPLEFT", false }, { "TOPRIGHT", true }, { "BOTTOMLEFT", false }, { "BOTTOMRIGHT", true },
+}
 
 local REFRESH_ROSTER_EVERY = 20
 -- Panels beside the window start past the side tabs, whose plates reach 61px out.
@@ -247,9 +254,28 @@ local function buildCard(inset)
     emblem:SetTexture(TABARD_ICON)
     emblem:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     card.emblem = emblem
+
+    -- The guild's tabard sits on the same spot, on its own frame so its three layers can stack;
+    -- the icon above stays underneath as the fallback.
+    local tabard = CreateFrame("Frame", nil, inset)
+    tabard:SetAllPoints(emblem)
+    card.tabard = {}
+    for layer, drawLayer in ipairs(TABARD_LAYERS) do
+        local quarters = {}
+        for q, def in ipairs(TABARD_QUARTERS) do
+            local tex = tabard:CreateTexture(nil, drawLayer)
+            tex:SetSize(32, 32)
+            tex:SetPoint(def[1], tabard, def[1], 0, 0)
+            if def[2] then tex:SetTexCoord(1, 0, 0, 1) end
+            tex:Hide()
+            quarters[q] = tex
+        end
+        card.tabard[layer] = quarters
+    end
+
     -- The Collections journal's gold frame, opening on the tabard; its flourishes hang about 27px
-    -- below the emblem, so the name starts under them.
-    local ring = inset:CreateTexture(nil, "OVERLAY")
+    -- below the emblem, so the name starts under them. On the tabard's frame, so it stays on top.
+    local ring = tabard:CreateTexture(nil, "OVERLAY")
     addon.LayoutGoldIconFrame(ring, emblem, 64)
 
     card.name = inset:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -305,7 +331,30 @@ local function buildCard(inset)
     card.nextHover = hover
 end
 
+-- Shows the guild's tabard, or the plain tabard icon when there's no design (or no guild info yet).
+-- Runs with every card refresh: window opening, roster and guild updates (a Tabard Vendor change).
+local function refreshTabard()
+    local f1, f2, f3, f4, f5, f6 = GetGuildTabardFileNames()
+    local key = (f1 and f2 and f3 and f4 and f5 and f6) and (f1 .. f2 .. f3 .. f4 .. f5 .. f6) or ""
+    if key == card.tabardKey then return end
+    card.tabardKey = key
+
+    local files = key ~= "" and { f1, f2, f3, f4, f5, f6 } or nil
+    for layer, quarters in ipairs(card.tabard) do
+        for q, tex in ipairs(quarters) do
+            if files then
+                tex:SetTexture(files[layer * 2 - (q <= 2 and 1 or 0)])
+                tex:Show()
+            else
+                tex:Hide()
+            end
+        end
+    end
+    if files then card.emblem:Hide() else card.emblem:Show() end
+end
+
 local function refreshCard()
+    refreshTabard()
     local guildName, rankName = GetGuildInfo("player")
     card.name:SetText(guildName or "")
     card.rank:SetText(rankName or "")
