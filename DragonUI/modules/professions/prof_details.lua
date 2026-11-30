@@ -40,7 +40,8 @@ local function buildRankBar(craft, win)
 end
 
 -- Forever's ProfessionsLinkButtonMixin: the tertiary square fills the 23 x 23 button and the 25 x 25 icon spills over it.
-local function skinLinkButton(button)
+-- Also the square of the other buttons on that row (the tabs' lock); returns the icon texture.
+function Details.SkinSquareButton(button)
     for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture" }) do
         local stock = button[get](button)
         if stock then stock:SetTexture(nil) end
@@ -57,9 +58,13 @@ local function skinLinkButton(button)
     button:HookScript("OnMouseDown", function(_, mouse) down = mouse == "LeftButton" refresh() end)
     button:HookScript("OnMouseUp", function() down = false refresh() end)
     local icon = button:CreateTexture(nil, "OVERLAY")
-    Art.Set(icon, "link-icon", true)
     icon:SetPoint("CENTER")
     button:SetSize(23, 23)
+    return icon
+end
+
+local function skinLinkButton(button)
+    Art.Set(Details.SkinSquareButton(button), "link-icon", true)
 end
 
 -- CircularGiantItemButtonMixin: auctionhouse-itemicon-border-<quality>; c60 only re-skins the common one (ring-frame).

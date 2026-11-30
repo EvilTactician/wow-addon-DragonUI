@@ -17,12 +17,14 @@ local P = addon.Professions
 --     list(parent), card(parent), controls(parent), header(parent): optional builders returning a
 --         frame; each replaces our piece in that spot (list column, card form, create strip,
 --         right of the link button). Called again after an Unregister/Register: return the same frame.
+--     back(parent): optional builder (VERSION 4) for a frame left of the rank bar, the provider's
+--         Back button; its size is the provider's. Shown and hidden by the provider.
 --     title(): optional, the window title on the crafting page (nil keeps Blizzard's).
 --     overview(): optional, the key of an added page that stands in for the Overview (nil keeps it):
 --         the Overview's tab goes and the window opens on that page where it would open on the Overview.
 --     onShow(), onHide(), onPage(page), onCraftingTab(prof), onScale(scale): optional notifications.
 -- }
-local Host = { VERSION = 3, pages = {}, tabs = {}, parked = {}, regions = {}, nextCatcher = 500 }
+local Host = { VERSION = 4, pages = {}, tabs = {}, parked = {}, regions = {}, nextCatcher = 500 }
 P.Host = Host
 
 local function safe(fn, ...)
@@ -153,6 +155,13 @@ local function apply()
         header:SetPoint("LEFT", TradeSkillLinkButton, "RIGHT", 4, 0)
         header:Show()
         Host.regions.header = header
+    end
+
+    local back = provider.back and safe(provider.back, craft)
+    if back and Details.rankBar then
+        back:ClearAllPoints()
+        back:SetPoint("RIGHT", Details.rankBar, "LEFT", -4, -4)
+        Host.regions.back = back
     end
 
     for key in pairs(Host.pages) do buildPage(key) end
