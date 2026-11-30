@@ -226,7 +226,9 @@ local function refreshLock()
     if not lock then return end
     local open = Tabs.Unlocked()
     lock.icon:SetDesaturated(open)
-    lock.icon:SetAlpha(open and 0.6 or 1)
+    lock.icon:SetAlpha(open and 0.5 or 1)
+    -- Locked, the padlock is lit: the icon alone is too dark to tell the two apart.
+    lock.glow:SetShownCompat(not open)
 end
 
 local function lockTooltip(self)
@@ -247,6 +249,14 @@ local function placeLock()
         lock.icon = P.Details.SkinSquareButton(lock)
         lock.icon:SetTexture(LOCK_ICON)
         lock.icon:SetSize(16, 16)
+        -- The padlock is drawn left of the texture's middle.
+        lock.icon:ClearAllPoints()
+        lock.icon:SetPoint("CENTER", lock, "CENTER", 1.5, 0)
+        lock.glow = lock:CreateTexture(nil, "OVERLAY")
+        lock.glow:SetTexture(LOCK_ICON)
+        lock.glow:SetBlendMode("ADD")
+        lock.glow:SetAlpha(0.7)
+        lock.glow:SetAllPoints(lock.icon)
         lock:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         lock:SetScript("OnClick", function(self, button)
             local store = saved()

@@ -160,7 +160,8 @@ local function apply()
     local back = provider.back and safe(provider.back, craft)
     if back and Details.rankBar then
         back:ClearAllPoints()
-        back:SetPoint("RIGHT", Details.rankBar, "LEFT", -4, -4)
+        -- The link button's gap on the other side: its square art carries its own margin.
+        back:SetPoint("RIGHT", Details.rankBar, "LEFT", 0, -4)
         Host.regions.back = back
     end
 
