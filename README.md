@@ -69,9 +69,9 @@ It is developed and tested on an AzerothCore server with playerbots and individu
   tabs with labelled sections (consumables and quest items on top, then equipment,
   crafting, miscellaneous, and one slot counting your free space). Section titles fold
   on click. Adapted from [NethanosGit's DragonUI_Extensions](https://github.com/NethanosGit/DragonUI_Extensions).
-- **Rogue poisons**: on servers running mod-class-tweaks, rogues can switch the realm's
+- **Rogue poisons**: on servers running [mod-class-tweaks](https://github.com/EvilTactician/mod-class-tweaks), rogues can switch the realm's
   poison auto-apply on or off for dungeons and raids, and optionally outside them.
-- **Talent reset anywhere**: on servers running mod-class-tweaks, the talent window's
+- **Talent reset anywhere**: on servers running [mod-class-tweaks](https://github.com/EvilTactician/mod-class-tweaks), the talent window's
   reset button unlearns your active spec's talents without a trainer (after showing
   the server's usual reset cost) when no points are staged.
 - **Professions side tabs in your order**: open the lock at the end of the row of buttons
