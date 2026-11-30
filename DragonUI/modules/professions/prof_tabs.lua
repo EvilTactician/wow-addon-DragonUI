@@ -251,7 +251,7 @@ local function placeLock()
         lock.icon:SetSize(16, 16)
         -- The padlock is drawn left of the texture's middle.
         lock.icon:ClearAllPoints()
-        lock.icon:SetPoint("CENTER", lock, "CENTER", 1.5, 0)
+        lock.icon:SetPoint("CENTER", lock, "CENTER", 2.25, -0.5)
         lock.glow = lock:CreateTexture(nil, "OVERLAY")
         lock.glow:SetTexture(LOCK_ICON)
         lock.glow:SetBlendMode("ADD")

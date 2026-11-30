@@ -64,7 +64,11 @@ function Details.SkinSquareButton(button)
 end
 
 local function skinLinkButton(button)
-    Art.Set(Details.SkinSquareButton(button), "link-icon", true)
+    -- Smaller than Forever's 25 so the bubble fits the square; its art sits a texel left of centre.
+    local icon = Details.SkinSquareButton(button)
+    Art.Set(icon, "link-icon")
+    icon:SetSize(20, 20)
+    icon:SetPoint("CENTER", 1, 0)
 end
 
 -- CircularGiantItemButtonMixin: auctionhouse-itemicon-border-<quality>; c60 only re-skins the common one (ring-frame).
