@@ -1,4 +1,4 @@
-# 🐉 DragonUI for 3.3.5a (EvilTactician's fork)
+# 🐉 DragonUI 3.2.26 for 3.3.5a
 
 <div align="center">
 
@@ -29,11 +29,11 @@
 ## 🧭 About This Fork
 
 DragonUI is created by [NeticSoul](https://github.com/NeticSoul/DragonUI), with
-community contributions. This fork builds on
+community contributions. This fork by EvilTactician builds on
 [buildthehomelab's customized edition](https://github.com/buildthehomelab/wow-addon-DragonUI),
 which adds integrations for AzerothCore modules (guild levels, professions, server
-currencies, achievement rewards), and keeps taking NeticSoul's bug fixes as they land.
-It is developed and tested on an AzerothCore server with playerbots.
+currencies, achievement rewards), takes compatible NeticSoul changes periodically.
+It is developed and tested on an AzerothCore server with playerbots and individual-progression, but doesn't rely on them.
 
 ### What this fork adds
 
