@@ -9,6 +9,8 @@ local WM = addon.WorldMap
 
 local PREFIX = "QMP"
 local PROTOCOL = 1
+-- Module versions whose quest-giver requests (A) work the same; version 2 only changed I and R.
+local ACCEPTED = { [1] = true, [2] = true }
 local HELLO_GIVERS = 1
 local QUEST_REPEATABLE, QUEST_TRIVIAL = 1, 2
 -- No answer to the hello by then: no module on this server, and nothing more is asked.
@@ -101,7 +103,7 @@ local function onMessage(message)
     if not code then return end
     if code == "HI" then
         local version, flags = rest:match("^(%d+):(%d+)")
-        local ready = tonumber(version) == PROTOCOL and bit.band(tonumber(flags) or 0, HELLO_GIVERS) ~= 0
+        local ready = ACCEPTED[tonumber(version)] and bit.band(tonumber(flags) or 0, HELLO_GIVERS) ~= 0
         server = ready and "ready" or "absent"
         if ready then refreshShownMap() end
         return
