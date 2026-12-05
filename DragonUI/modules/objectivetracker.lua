@@ -297,8 +297,14 @@ local function tomTomClick()
     return true
 end
 
+-- QuestMap (mod-quest-map) moves the waypoint onto the quest's target when that target moves
+-- about, and keeps it there. Not for a shared waypoint: that one is only sent.
+local function followQuest(questID, uid)
+    if QuestMapAPI and QuestMapAPI.FollowQuest then QuestMapAPI.FollowQuest(questID, uid) end
+end
+
 -- GetQuestWorldMapAreaID moves the map whatever it answers, so the view goes back as it was.
-local function setTomTomWaypoint(block)
+local function setTomTomWaypoint(block, share)
     local index = GetQuestIndexForWatch(block.watchIndex)
     local questID = block.questID
     if not (index and questID and tomTomLoaded()) then return end
@@ -320,9 +326,12 @@ local function setTomTomWaypoint(block)
     if restore then restore() elseif not shown then SetMapToCurrentZone() end
     if not (x and y and z and z > 0) then
         addon:Print(string.format(L["No map location for '%s' to set a TomTom waypoint."], title or ""))
+        if not share then followQuest(questID) end
         return
     end
-    return TomTom:AddZWaypoint(c, z, x * 100, y * 100, title)
+    local uid = TomTom:AddZWaypoint(c, z, x * 100, y * 100, title)
+    if uid and not share then followQuest(questID, uid) end
+    return uid
 end
 
 -- The channels TomTom's own "Send waypoint to" offers, as far as the player can use them now.
@@ -331,7 +340,7 @@ local function tomTomShareMenu(block)
     local function add(label, channel)
         entries[#entries + 1] = { text = label, func = function()
             -- TomTom sends one of its own waypoints, so the quest's is set here first.
-            local uid = setTomTomWaypoint(block)
+            local uid = setTomTomWaypoint(block, true)
             if uid then TomTom:SendWaypoint(uid, channel) end
         end }
     end
