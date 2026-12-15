@@ -1,4 +1,4 @@
-# 🐉 DragonUI 3.2.28 for 3.3.5a
+# 🐉 DragonUI 3.2.33 for 3.3.5a
 
 <div align="center">
 
