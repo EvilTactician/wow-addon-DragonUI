@@ -263,37 +263,48 @@ local function cashMoney(gl, copper)
     return gl.Money and gl.Money(copper or 0) or GU.Number(copper)
 end
 
-local function byCashThenName(a, b)
-    if (a.cash or 0) ~= (b.cash or 0) then return (a.cash or 0) > (b.cash or 0) end
-    return a.name < b.name
-end
-
--- Who paid in this week, most first. Roster rows from a GuildLevels without per-member cash have no
--- `cash` field: no tooltip then.
-local function showCashTooltip(self)
+-- One line per member from the GuildLevels roster whose `field` is above 0, most first, name
+-- class-coloured from the guild roster. Rows from an older GuildLevels without the field count as 0;
+-- when no row has it at all there's no tooltip.
+local function showMemberTooltip(owner, title, field, formatValue, emptyText)
     local gl = GU.Levels()
     if not gl then return end
-    local rows, hasCash = {}, false
+    local rows, hasField = {}, false
     for _, row in ipairs(gl.roster or {}) do
-        if row.cash ~= nil then hasCash = true end
-        if (row.cash or 0) > 0 then rows[#rows + 1] = row end
+        if row[field] ~= nil then hasField = true end
+        if (row[field] or 0) > 0 then rows[#rows + 1] = row end
     end
-    if not hasCash then return end
-    table.sort(rows, byCashThenName)
+    if not hasField then return end
+    table.sort(rows, function(a, b)
+        if a[field] ~= b[field] then return a[field] > b[field] end
+        return a.name < b.name
+    end)
 
     local classByName = {}
     for _, member in ipairs(GU.roster) do classByName[member.name] = member.classFile end
 
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:SetText(format(L("%s this week"), cashLabel(gl)), 1, 0.82, 0)
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    GameTooltip:SetText(title, 1, 0.82, 0)
     if #rows == 0 then
-        GameTooltip:AddLine(L("Nothing yet this week."), 0.8, 0.8, 0.8)
+        GameTooltip:AddLine(emptyText, 0.8, 0.8, 0.8)
     end
     for _, row in ipairs(rows) do
         local r, g, b = GU.ClassColor(classByName[row.name])
-        GameTooltip:AddDoubleLine(row.name, cashMoney(gl, row.cash), r, g, b, 1, 1, 1)
+        GameTooltip:AddDoubleLine(row.name, formatValue(gl, row[field]), r, g, b, 1, 1, 1)
     end
     GameTooltip:Show()
+end
+
+local function xpValue(_, xp) return GU.Number(xp) end
+
+-- An invisible frame over a card line that shows `onEnter`'s tooltip.
+local function lineHover(parent, line, onEnter)
+    local hover = CreateFrame("Frame", nil, parent)
+    hover:SetAllPoints(line)
+    hover:EnableMouse(true)
+    hover:SetScript("OnEnter", onEnter)
+    hover:SetScript("OnLeave", GameTooltip_Hide)
+    return hover
 end
 
 local function buildCard(inset)
@@ -347,23 +358,30 @@ local function buildCard(inset)
     card.members = cardLine(inset, stats, 10)
     card.online = cardLine(inset, card.members)
 
-    local mine = GU.Heading(inset, L("Your Contribution"))
+    -- The guild's XP this week and in all, the player's own tithe, then the guild's tithe this week
+    -- and to date. Hovering the guild XP lines and the week's tithe lists each member's share.
+    local mine = GU.Heading(inset, L("Guild Contribution"))
     mine:SetPoint("TOPLEFT", card.online, "BOTTOMLEFT", 0, -16)
     card.mineHeading = mine
     card.week = cardLine(inset, mine, 10)
     card.total = cardLine(inset, card.week)
     card.cash = cardLine(inset, card.total)
-    -- Right under the player's own tithe: the guild's total this week; hovering it lists who paid in.
     card.cashWeek = cardLine(inset, card.cash)
-    local cashHover = CreateFrame("Frame", nil, inset)
-    cashHover:SetAllPoints(card.cashWeek)
-    cashHover:EnableMouse(true)
-    cashHover:SetScript("OnEnter", showCashTooltip)
-    cashHover:SetScript("OnLeave", GameTooltip_Hide)
-    card.cashHover = cashHover
+    card.cashTotal = cardLine(inset, card.cashWeek)
+    card.weekHover = lineHover(inset, card.week, function(self)
+        showMemberTooltip(self, L("Guild XP this week"), "week", xpValue, L("Nothing yet this week."))
+    end)
+    card.totalHover = lineHover(inset, card.total, function(self)
+        showMemberTooltip(self, L("Total Guild XP"), "total", xpValue, L("Nothing yet."))
+    end)
+    card.cashHover = lineHover(inset, card.cashWeek, function(self)
+        local gl = GU.Levels()
+        if not gl then return end
+        showMemberTooltip(self, format(L("%s this week"), cashLabel(gl)), "cash", cashMoney, L("Nothing yet this week."))
+    end)
 
     local nextHeading = GU.Heading(inset, L("Next Perk"))
-    nextHeading:SetPoint("TOPLEFT", card.cashWeek, "BOTTOMLEFT", 0, -16)
+    nextHeading:SetPoint("TOPLEFT", card.cashTotal, "BOTTOMLEFT", 0, -16)
     card.nextHeading = nextHeading
     card.nextIcon = inset:CreateTexture(nil, "ARTWORK")
     card.nextIcon:SetSize(28, 28)
@@ -426,8 +444,8 @@ local function refreshCard()
     local gl = GU.Levels()
     local levels = gl ~= nil
     card.levelText:SetShownCompat(levels)
-    for _, region in ipairs({ card.cashWeek, card.cashHover,
-                              card.mineHeading, card.mineHeading.rule, card.week, card.total, card.cash }) do
+    for _, region in ipairs({ card.mineHeading, card.mineHeading.rule, card.week, card.total, card.cash,
+                              card.cashWeek, card.cashTotal, card.weekHover, card.totalHover, card.cashHover }) do
         region:SetShownCompat(levels)
     end
     local nextPerk = levels and gl.NextPerk and gl.NextPerk()
@@ -439,12 +457,17 @@ local function refreshCard()
     if not levels then return end
 
     card.levelText:SetText(format(L("Level %d Guild"), gl.level))
-    card.week:SetText(format(L("This week: |cffffffff%s|r guild XP"), GU.Number(gl.myWeek)))
-    card.total:SetText(format(L("In all: |cffffffff%s|r guild XP"), GU.Number(gl.myTotal)))
-    local label = cashLabel(gl)
-    -- The player's own share this week, then the guild's total this week below it.
-    card.cash:SetText(format(L("%s this week: %s"), label, cashMoney(gl, gl.myCashWeek)))
+    -- GuildLevels sends no guild-wide weekly XP: the current members' weeks add up to it (XP from
+    -- anyone who has left this week isn't in the roster any more).
+    local guildWeek = 0
+    for _, row in ipairs(gl.roster or {}) do guildWeek = guildWeek + (row.week or 0) end
+    card.week:SetText(format(L("This week: |cffffffff%s|r guild XP"), GU.Number(guildWeek)))
+    card.total:SetText(format(L("Total Guild XP: |cffffffff%s|r"), GU.Number(gl.total)))
+    -- "Your Tithe" from "Guild Tithe"; other labels ("Cash Flow") as they are.
+    local yours = cashLabel(gl):gsub("^Guild ", "")
+    card.cash:SetText(format(L("Your %s this week: %s"), yours, cashMoney(gl, gl.myCashWeek)))
     card.cashWeek:SetText(format(L("Guild total this week: %s"), cashMoney(gl, gl.cashWeek)))
+    card.cashTotal:SetText(format(L("Guild total to date: %s"), cashMoney(gl, gl.cashTotal)))
     if nextPerk then
         card.nextIcon:SetTexture("Interface\\Icons\\" .. ((gl.ICONS and gl.ICONS[nextPerk.level]) or "INV_Misc_QuestionMark"))
         card.nextName:SetText(nextPerk.name)
