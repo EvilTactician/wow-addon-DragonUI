@@ -1243,6 +1243,7 @@ L["Add Member"] = true
 L["Cash Flow"] = true
 L["%s this week: %s"] = true
 L["%s this week"] = true
+L["Guild total this week: %s"] = true
 L["Nothing yet this week."] = true
 L["Click to add a note"] = true
 L["Demote"] = true

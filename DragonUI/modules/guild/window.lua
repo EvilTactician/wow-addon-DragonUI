@@ -346,8 +346,15 @@ local function buildCard(inset)
     stats:SetPoint("TOPLEFT", inset, "TOPLEFT", 12, -186)
     card.members = cardLine(inset, stats, 10)
     card.online = cardLine(inset, card.members)
-    -- The guild's tithe this week; hovering it lists who paid in.
-    card.cashWeek = cardLine(inset, card.online)
+
+    local mine = GU.Heading(inset, L("Your Contribution"))
+    mine:SetPoint("TOPLEFT", card.online, "BOTTOMLEFT", 0, -16)
+    card.mineHeading = mine
+    card.week = cardLine(inset, mine, 10)
+    card.total = cardLine(inset, card.week)
+    card.cash = cardLine(inset, card.total)
+    -- Right under the player's own tithe: the guild's total this week; hovering it lists who paid in.
+    card.cashWeek = cardLine(inset, card.cash)
     local cashHover = CreateFrame("Frame", nil, inset)
     cashHover:SetAllPoints(card.cashWeek)
     cashHover:EnableMouse(true)
@@ -355,15 +362,8 @@ local function buildCard(inset)
     cashHover:SetScript("OnLeave", GameTooltip_Hide)
     card.cashHover = cashHover
 
-    local mine = GU.Heading(inset, L("Your Contribution"))
-    mine:SetPoint("TOPLEFT", card.cashWeek, "BOTTOMLEFT", 0, -16)
-    card.mineHeading = mine
-    card.week = cardLine(inset, mine, 10)
-    card.total = cardLine(inset, card.week)
-    card.cash = cardLine(inset, card.total)
-
     local nextHeading = GU.Heading(inset, L("Next Perk"))
-    nextHeading:SetPoint("TOPLEFT", card.cash, "BOTTOMLEFT", 0, -16)
+    nextHeading:SetPoint("TOPLEFT", card.cashWeek, "BOTTOMLEFT", 0, -16)
     card.nextHeading = nextHeading
     card.nextIcon = inset:CreateTexture(nil, "ARTWORK")
     card.nextIcon:SetSize(28, 28)
@@ -442,9 +442,9 @@ local function refreshCard()
     card.week:SetText(format(L("This week: |cffffffff%s|r guild XP"), GU.Number(gl.myWeek)))
     card.total:SetText(format(L("In all: |cffffffff%s|r guild XP"), GU.Number(gl.myTotal)))
     local label = cashLabel(gl)
-    -- The guild's total this week (Guild section) and the player's own share (Your Contribution).
-    card.cashWeek:SetText(format(L("%s this week: %s"), label, cashMoney(gl, gl.cashWeek)))
+    -- The player's own share this week, then the guild's total this week below it.
     card.cash:SetText(format(L("%s this week: %s"), label, cashMoney(gl, gl.myCashWeek)))
+    card.cashWeek:SetText(format(L("Guild total this week: %s"), cashMoney(gl, gl.cashWeek)))
     if nextPerk then
         card.nextIcon:SetTexture("Interface\\Icons\\" .. ((gl.ICONS and gl.ICONS[nextPerk.level]) or "INV_Misc_QuestionMark"))
         card.nextName:SetText(nextPerk.name)
