@@ -346,9 +346,8 @@ local function buildCard(inset)
     stats:SetPoint("TOPLEFT", inset, "TOPLEFT", 12, -186)
     card.members = cardLine(inset, stats, 10)
     card.online = cardLine(inset, card.members)
-    -- The guild's tithe this week and in all; hovering the week lists who paid in.
+    -- The guild's tithe this week; hovering it lists who paid in.
     card.cashWeek = cardLine(inset, card.online)
-    card.cashTotal = cardLine(inset, card.cashWeek)
     local cashHover = CreateFrame("Frame", nil, inset)
     cashHover:SetAllPoints(card.cashWeek)
     cashHover:EnableMouse(true)
@@ -357,13 +356,14 @@ local function buildCard(inset)
     card.cashHover = cashHover
 
     local mine = GU.Heading(inset, L("Your Contribution"))
-    mine:SetPoint("TOPLEFT", card.cashTotal, "BOTTOMLEFT", 0, -16)
+    mine:SetPoint("TOPLEFT", card.cashWeek, "BOTTOMLEFT", 0, -16)
     card.mineHeading = mine
     card.week = cardLine(inset, mine, 10)
     card.total = cardLine(inset, card.week)
+    card.cash = cardLine(inset, card.total)
 
     local nextHeading = GU.Heading(inset, L("Next Perk"))
-    nextHeading:SetPoint("TOPLEFT", card.total, "BOTTOMLEFT", 0, -16)
+    nextHeading:SetPoint("TOPLEFT", card.cash, "BOTTOMLEFT", 0, -16)
     card.nextHeading = nextHeading
     card.nextIcon = inset:CreateTexture(nil, "ARTWORK")
     card.nextIcon:SetSize(28, 28)
@@ -426,8 +426,8 @@ local function refreshCard()
     local gl = GU.Levels()
     local levels = gl ~= nil
     card.levelText:SetShownCompat(levels)
-    for _, region in ipairs({ card.cashWeek, card.cashTotal, card.cashHover,
-                              card.mineHeading, card.mineHeading.rule, card.week, card.total }) do
+    for _, region in ipairs({ card.cashWeek, card.cashHover,
+                              card.mineHeading, card.mineHeading.rule, card.week, card.total, card.cash }) do
         region:SetShownCompat(levels)
     end
     local nextPerk = levels and gl.NextPerk and gl.NextPerk()
@@ -442,8 +442,9 @@ local function refreshCard()
     card.week:SetText(format(L("This week: |cffffffff%s|r guild XP"), GU.Number(gl.myWeek)))
     card.total:SetText(format(L("In all: |cffffffff%s|r guild XP"), GU.Number(gl.myTotal)))
     local label = cashLabel(gl)
+    -- The guild's total this week (Guild section) and the player's own share (Your Contribution).
     card.cashWeek:SetText(format(L("%s this week: %s"), label, cashMoney(gl, gl.cashWeek)))
-    card.cashTotal:SetText(format(L("%s in all: %s"), label, cashMoney(gl, gl.cashTotal)))
+    card.cash:SetText(format(L("%s this week: %s"), label, cashMoney(gl, gl.myCashWeek)))
     if nextPerk then
         card.nextIcon:SetTexture("Interface\\Icons\\" .. ((gl.ICONS and gl.ICONS[nextPerk.level]) or "INV_Misc_QuestionMark"))
         card.nextName:SetText(nextPerk.name)

@@ -1242,7 +1242,6 @@ L["%s obtained %s."] = true
 L["Add Member"] = true
 L["Cash Flow"] = true
 L["%s this week: %s"] = true
-L["%s in all: %s"] = true
 L["%s this week"] = true
 L["Nothing yet this week."] = true
 L["Click to add a note"] = true
