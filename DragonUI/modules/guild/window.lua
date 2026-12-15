@@ -253,6 +253,49 @@ local function cardLine(parent, anchor, gap)
     return line
 end
 
+-- The guild-bank perk's name (GuildLevels.cashLabel; this realm: Guild Tithe), "Cash Flow" otherwise.
+local function cashLabel(gl)
+    if type(gl.cashLabel) == "string" and gl.cashLabel ~= "" then return gl.cashLabel end
+    return L("Cash Flow")
+end
+
+local function cashMoney(gl, copper)
+    return gl.Money and gl.Money(copper or 0) or GU.Number(copper)
+end
+
+local function byCashThenName(a, b)
+    if (a.cash or 0) ~= (b.cash or 0) then return (a.cash or 0) > (b.cash or 0) end
+    return a.name < b.name
+end
+
+-- Who paid in this week, most first. Roster rows from a GuildLevels without per-member cash have no
+-- `cash` field: no tooltip then.
+local function showCashTooltip(self)
+    local gl = GU.Levels()
+    if not gl then return end
+    local rows, hasCash = {}, false
+    for _, row in ipairs(gl.roster or {}) do
+        if row.cash ~= nil then hasCash = true end
+        if (row.cash or 0) > 0 then rows[#rows + 1] = row end
+    end
+    if not hasCash then return end
+    table.sort(rows, byCashThenName)
+
+    local classByName = {}
+    for _, member in ipairs(GU.roster) do classByName[member.name] = member.classFile end
+
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(format(L("%s this week"), cashLabel(gl)), 1, 0.82, 0)
+    if #rows == 0 then
+        GameTooltip:AddLine(L("Nothing yet this week."), 0.8, 0.8, 0.8)
+    end
+    for _, row in ipairs(rows) do
+        local r, g, b = GU.ClassColor(classByName[row.name])
+        GameTooltip:AddDoubleLine(row.name, cashMoney(gl, row.cash), r, g, b, 1, 1, 1)
+    end
+    GameTooltip:Show()
+end
+
 local function buildCard(inset)
     card.inset = inset
 
@@ -303,16 +346,24 @@ local function buildCard(inset)
     stats:SetPoint("TOPLEFT", inset, "TOPLEFT", 12, -186)
     card.members = cardLine(inset, stats, 10)
     card.online = cardLine(inset, card.members)
+    -- The guild's tithe this week and in all; hovering the week lists who paid in.
+    card.cashWeek = cardLine(inset, card.online)
+    card.cashTotal = cardLine(inset, card.cashWeek)
+    local cashHover = CreateFrame("Frame", nil, inset)
+    cashHover:SetAllPoints(card.cashWeek)
+    cashHover:EnableMouse(true)
+    cashHover:SetScript("OnEnter", showCashTooltip)
+    cashHover:SetScript("OnLeave", GameTooltip_Hide)
+    card.cashHover = cashHover
 
     local mine = GU.Heading(inset, L("Your Contribution"))
-    mine:SetPoint("TOPLEFT", card.online, "BOTTOMLEFT", 0, -16)
+    mine:SetPoint("TOPLEFT", card.cashTotal, "BOTTOMLEFT", 0, -16)
     card.mineHeading = mine
     card.week = cardLine(inset, mine, 10)
     card.total = cardLine(inset, card.week)
-    card.cash = cardLine(inset, card.total)
 
     local nextHeading = GU.Heading(inset, L("Next Perk"))
-    nextHeading:SetPoint("TOPLEFT", card.cash, "BOTTOMLEFT", 0, -16)
+    nextHeading:SetPoint("TOPLEFT", card.total, "BOTTOMLEFT", 0, -16)
     card.nextHeading = nextHeading
     card.nextIcon = inset:CreateTexture(nil, "ARTWORK")
     card.nextIcon:SetSize(28, 28)
@@ -375,7 +426,8 @@ local function refreshCard()
     local gl = GU.Levels()
     local levels = gl ~= nil
     card.levelText:SetShownCompat(levels)
-    for _, region in ipairs({ card.mineHeading, card.mineHeading.rule, card.week, card.total, card.cash }) do
+    for _, region in ipairs({ card.cashWeek, card.cashTotal, card.cashHover,
+                              card.mineHeading, card.mineHeading.rule, card.week, card.total }) do
         region:SetShownCompat(levels)
     end
     local nextPerk = levels and gl.NextPerk and gl.NextPerk()
@@ -389,13 +441,9 @@ local function refreshCard()
     card.levelText:SetText(format(L("Level %d Guild"), gl.level))
     card.week:SetText(format(L("This week: |cffffffff%s|r guild XP"), GU.Number(gl.myWeek)))
     card.total:SetText(format(L("In all: |cffffffff%s|r guild XP"), GU.Number(gl.myTotal)))
-    -- The realm can name the cash line itself (GuildLevels.cashLabel); "Cash Flow" otherwise.
-    local cashMoney = gl.Money and gl.Money(gl.myCashWeek) or GU.Number(gl.myCashWeek)
-    if type(gl.cashLabel) == "string" and gl.cashLabel ~= "" then
-        card.cash:SetText(format(L("%s this week: %s"), gl.cashLabel, cashMoney))
-    else
-        card.cash:SetText(format(L("Cash Flow this week: %s"), cashMoney))
-    end
+    local label = cashLabel(gl)
+    card.cashWeek:SetText(format(L("%s this week: %s"), label, cashMoney(gl, gl.cashWeek)))
+    card.cashTotal:SetText(format(L("%s in all: %s"), label, cashMoney(gl, gl.cashTotal)))
     if nextPerk then
         card.nextIcon:SetTexture("Interface\\Icons\\" .. ((gl.ICONS and gl.ICONS[nextPerk.level]) or "INV_Misc_QuestionMark"))
         card.nextName:SetText(nextPerk.name)
