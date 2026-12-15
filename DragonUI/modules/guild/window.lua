@@ -461,13 +461,14 @@ local function refreshCard()
     -- anyone who has left this week isn't in the roster any more).
     local guildWeek = 0
     for _, row in ipairs(gl.roster or {}) do guildWeek = guildWeek + (row.week or 0) end
-    card.week:SetText(format(L("This week: |cffffffff%s|r guild XP"), GU.Number(guildWeek)))
+    card.week:SetText(format(L("Guild XP this week: |cffffffff%s|r"), GU.Number(guildWeek)))
     card.total:SetText(format(L("Total Guild XP: |cffffffff%s|r"), GU.Number(gl.total)))
     -- "Your Tithe" from "Guild Tithe"; other labels ("Cash Flow") as they are.
-    local yours = cashLabel(gl):gsub("^Guild ", "")
+    local label = cashLabel(gl)
+    local yours = label:gsub("^Guild ", "")
     card.cash:SetText(format(L("Your %s this week: %s"), yours, cashMoney(gl, gl.myCashWeek)))
-    card.cashWeek:SetText(format(L("Guild total this week: %s"), cashMoney(gl, gl.cashWeek)))
-    card.cashTotal:SetText(format(L("Guild total to date: %s"), cashMoney(gl, gl.cashTotal)))
+    card.cashWeek:SetText(format(L("%s this week: %s"), label, cashMoney(gl, gl.cashWeek)))
+    card.cashTotal:SetText(format(L("%s to date: %s"), label, cashMoney(gl, gl.cashTotal)))
     if nextPerk then
         card.nextIcon:SetTexture("Interface\\Icons\\" .. ((gl.ICONS and gl.ICONS[nextPerk.level]) or "INV_Misc_QuestionMark"))
         card.nextName:SetText(nextPerk.name)
