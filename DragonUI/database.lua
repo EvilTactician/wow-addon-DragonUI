@@ -1353,6 +1353,9 @@ local defaults = {
             equipmentcompare = {
                 enabled = false, -- Compare equippable items without holding Shift; Ctrl suppresses it
             },
+            questdrops = {
+                enabled = true, -- Drop chances of needed quest items on creature tooltips (needs Journal)
+            },
             chatmods = {
                 enabled = true, -- Chat enhancements: hide buttons, editbox position, URL copy, chat copy
                 linkHoverTooltip = false, -- Show supported chat-link tooltips without holding Alt

@@ -892,6 +892,17 @@ local function BuildEnhancementsTab(scroll)
         requiresReload = false,
     })
 
+    -- modules/questdrops.lua: works on its own, without the Enhanced Tooltips module.
+    C:AddToggle(ttSection, {
+        label = LO["Quest Drop Chances"],
+        desc = LO["Show on a creature's tooltip the chance it drops each item your quests still need. Needs the Journal addon and the realm's mod-forever-journal module; without them nothing changes."],
+        getFunc = function() return IsEnabled("questdrops") end,
+        setFunc = function(val)
+            EnsureModuleTable("questdrops").enabled = val
+        end,
+        requiresReload = false,
+    })
+
     -- ====================================================================
     -- MERCHANT AUTO SERVICES
     -- ====================================================================

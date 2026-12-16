@@ -1,10 +1,10 @@
-# 🐉 DragonUI 3.2.33 for 3.3.5a
+# 🐉 DragonUI 3.2.34 for 3.3.5a
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-3.2.33-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
+[![Version](https://img.shields.io/badge/Version-3.2.34-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **A modular, retail-inspired UI addon for World of Warcraft 3.3.5a (Wrath of the Lich King).**
@@ -71,6 +71,10 @@ It is developed and tested on an AzerothCore server with playerbots and individu
   on click. Adapted from [NethanosGit's DragonUI_Extensions](https://github.com/NethanosGit/DragonUI_Extensions).
 - **Rogue poisons**: on servers running [mod-class-tweaks](https://github.com/EvilTactician/mod-class-tweaks), rogues can switch the realm's
   poison auto-apply on or off for dungeons and raids, and optionally outside them.
+- **Quest drop chances on creature tooltips**: with the [Journal](https://github.com/EvilTactician/wow-mod-forever-journal)
+  addon and its server module, a creature's tooltip shows the chance one kill drops each item your
+  quests still need, from the realm's own loot tables ("- Un'Goro Soil: 3/25 (32%)"). On by
+  default; Enhancements > Enhanced Tooltips.
 - **Talent reset anywhere**: on servers running [mod-class-tweaks](https://github.com/EvilTactician/mod-class-tweaks), the talent window's
   reset button unlearns your active spec's talents without a trainer (after showing
   the server's usual reset cost) when no points are staged.

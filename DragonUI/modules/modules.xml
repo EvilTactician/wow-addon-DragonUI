@@ -95,6 +95,9 @@
     <!-- Automatic equipped-item comparison, including chat item links -->
     <Script file="equipmentcompare.lua"/>
 
+    <!-- Drop chances of needed quest items on creature tooltips (Journal addon + mod-forever-journal) -->
+    <Script file="questdrops.lua"/>
+
     <!-- Retail-style character window reskin -->
     <Include file="characterpanel\characterpanel.xml"/>
 

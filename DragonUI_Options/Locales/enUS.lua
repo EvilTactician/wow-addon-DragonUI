@@ -1914,3 +1914,7 @@ L["Your realm can put your weapon poisons back on when they wear off, using the 
 L["Auto-apply poisons in dungeons/raids"] = true
 L["Also auto-apply outside dungeons/raids"] = true
 L["The realm has auto-apply outside dungeons and raids turned off."] = true
+
+-- Quest drop chances on creature tooltips (Enhancements > Enhanced Tooltips)
+L["Quest Drop Chances"] = true
+L["Show on a creature's tooltip the chance it drops each item your quests still need. Needs the Journal addon and the realm's mod-forever-journal module; without them nothing changes."] = true
