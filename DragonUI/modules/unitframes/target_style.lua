@@ -946,6 +946,35 @@ function UF.TargetStyle.Create(opts)
         ShowDragon(kind)
     end
 
+    -- Built once here instead of per call: every target change (tab-targeting too) queues a refresh.
+    local function ClassificationRefreshOnUpdate(self, dt)
+        self.elapsed = self.elapsed + dt
+        if self.elapsed >= self.delay then
+            self.elapsed = 0
+            self.passes = self.passes + 1
+
+            if UnitExists(unitToken) then
+                local currentGUID = UnitGUID(unitToken)
+                if (not self.targetGUID) or (not currentGUID) or currentGUID == self.targetGUID then
+                    UpdateClassification()
+                else
+                    -- Unit swapped again during delay; apply once for the new unit.
+                    UpdateClassification()
+                end
+            elseif frameElements.elite then
+                if addon.TextSystem.IsEditorActive() then
+                    PreviewDragon()
+                else
+                    frameElements.elite:Hide()
+                end
+            end
+
+            if self.passes >= self.maxPasses then
+                self:SetScript("OnUpdate", nil)
+            end
+        end
+    end
+
     local function QueueClassificationRefresh(delay)
         if not Module.classificationRefreshFrame then
             Module.classificationRefreshFrame = CreateFrame("Frame")
@@ -958,33 +987,7 @@ function UF.TargetStyle.Create(opts)
         refreshFrame.maxPasses = 3
         refreshFrame.targetGUID = UnitGUID(unitToken)
 
-        refreshFrame:SetScript("OnUpdate", function(self, dt)
-            self.elapsed = self.elapsed + dt
-            if self.elapsed >= self.delay then
-                self.elapsed = 0
-                self.passes = self.passes + 1
-
-                if UnitExists(unitToken) then
-                    local currentGUID = UnitGUID(unitToken)
-                    if (not self.targetGUID) or (not currentGUID) or currentGUID == self.targetGUID then
-                        UpdateClassification()
-                    else
-                        -- Unit swapped again during delay; apply once for the new unit.
-                        UpdateClassification()
-                    end
-                elseif frameElements.elite then
-                    if addon.TextSystem.IsEditorActive() then
-                        PreviewDragon()
-                    else
-                        frameElements.elite:Hide()
-                    end
-                end
-
-                if self.passes >= self.maxPasses then
-                    self:SetScript("OnUpdate", nil)
-                end
-            end
-        end)
+        refreshFrame:SetScript("OnUpdate", ClassificationRefreshOnUpdate)
     end
 
     -- ================================================================

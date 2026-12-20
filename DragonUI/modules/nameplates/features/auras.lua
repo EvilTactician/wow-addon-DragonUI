@@ -941,6 +941,28 @@ local function RefreshHostSwipe(host, cfg, now)
     end
 end
 
+-- One handler shared by every plate: this runs on each aura change, so a new closure per call was combat garbage.
+local function AuraPollerOnUpdate(self, elapsed)
+    self._debuffSwipeElapsed = (self._debuffSwipeElapsed or 0) + elapsed
+    self._debuffPollElapsed = (self._debuffPollElapsed or 0) + elapsed
+    local swipeDue = self._debuffSwipeElapsed >= SWIPE_UPDATE_INTERVAL
+    local pollDue = self._debuffPollElapsed >= DEBUFF_UPDATE_INTERVAL
+    if not swipeDue and not pollDue then
+        return
+    end
+    -- Resolve cfg/now once per firing frame and share across both tiers.
+    local cfg = NP.config.GetCfg()
+    local now = GetTime()
+    if swipeDue then
+        self._debuffSwipeElapsed = 0
+        RefreshHostSwipe(self, cfg, now)
+    end
+    if pollDue then
+        self._debuffPollElapsed = 0
+        PollHostIcons(self, now, cfg)
+    end
+end
+
 local function SetAuraPoller(host, enabled)
     if not host then
         return
@@ -948,26 +970,9 @@ local function SetAuraPoller(host, enabled)
     host._debuffPollElapsed = 0
     host._debuffSwipeElapsed = 0
     if enabled then
-        host:SetScript("OnUpdate", function(self, elapsed)
-            self._debuffSwipeElapsed = (self._debuffSwipeElapsed or 0) + elapsed
-            self._debuffPollElapsed = (self._debuffPollElapsed or 0) + elapsed
-            local swipeDue = self._debuffSwipeElapsed >= SWIPE_UPDATE_INTERVAL
-            local pollDue = self._debuffPollElapsed >= DEBUFF_UPDATE_INTERVAL
-            if not swipeDue and not pollDue then
-                return
-            end
-            -- Resolve cfg/now once per firing frame and share across both tiers.
-            local cfg = NP.config.GetCfg()
-            local now = GetTime()
-            if swipeDue then
-                self._debuffSwipeElapsed = 0
-                RefreshHostSwipe(self, cfg, now)
-            end
-            if pollDue then
-                self._debuffPollElapsed = 0
-                PollHostIcons(self, now, cfg)
-            end
-        end)
+        if host:GetScript("OnUpdate") ~= AuraPollerOnUpdate then
+            host:SetScript("OnUpdate", AuraPollerOnUpdate)
+        end
         PollHostIcons(host)
     else
         host:SetScript("OnUpdate", nil)

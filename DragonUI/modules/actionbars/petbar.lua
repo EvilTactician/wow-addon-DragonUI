@@ -505,16 +505,32 @@ local function CreateEventFrame()
     return eventFrame
 end
 
--- A fresh pair of hooks is stacked per apply; harmless, since the handler is idempotent.
+-- A bar toggling (the whole UI hiding or showing toggles them too) only asks for a move on the next frame,
+-- so this never runs inside another addon's Show/Hide chain and a burst of toggles moves the bar once.
+-- No parent: it keeps ticking while UIParent is hidden, and then waits for UIParent to come back.
+local rowUpdateFrame = CreateFrame("Frame")
+rowUpdateFrame:Hide()
+rowUpdateFrame:SetScript("OnUpdate", function(self)
+    self:Hide()
+    if UIParent:IsShown() then
+        UpdateAnchorPosition()
+    end
+end)
+
+local function QueueAnchorUpdate()
+    rowUpdateFrame:Show()
+end
+
+-- Hooked once per bar: a hook added on every apply would stack and run the update again each time.
 local function RegisterBottomBarHooks()
     if not IsModuleEnabled() then return end
     for _, barName in ipairs({ 'MultiBarBottomLeft', 'MultiBarBottomRight' }) do
         local bar = _G[barName]
-        if bar then
-            for _, hook in ipairs({ { 'OnShow', '_Show' }, { 'OnHide', '_Hide' } }) do
-                bar:HookScript(hook[1], UpdateAnchorPosition)
-                PetbarModule.hooks[barName .. hook[2]] = true
-            end
+        if bar and not PetbarModule.hooks[barName .. '_Show'] then
+            bar:HookScript('OnShow', QueueAnchorUpdate)
+            bar:HookScript('OnHide', QueueAnchorUpdate)
+            PetbarModule.hooks[barName .. '_Show'] = true
+            PetbarModule.hooks[barName .. '_Hide'] = true
         end
     end
 end
