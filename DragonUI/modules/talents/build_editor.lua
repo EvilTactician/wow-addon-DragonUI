@@ -290,7 +290,12 @@ ns.DefinePopup("DUI_TALENT_BUILD_NAME", L["Name this build:"], SAVE, CANCEL, {
         local build = job.build
         build.name = name
         if job.storing then
-            if not ns.IsStored(build) then table.insert(ns.OwnBuilds(), build) end
+            -- job.bucket: a pet build's own bucket (pet_builds.lua)
+            if job.bucket then
+                table.insert(job.bucket, build)
+            elseif not ns.IsStored(build) then
+                table.insert(ns.OwnBuilds(), build)
+            end
             if ns.edit == build then ns.MarkEditorSaved() end
             ns.Notify(format(L["Build saved: %s"], name), "ok")
         end

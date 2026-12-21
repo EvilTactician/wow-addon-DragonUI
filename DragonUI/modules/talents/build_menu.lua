@@ -167,7 +167,11 @@ function ns.BuildDropdown(footer)
     button:SetScript("OnEnter", function(self)
         self.hovered = true
         syncArrow(self)
-        ns.TitledTip(self, L["Talent Builds"], L["Design and save builds offline — no points needed."])
+        if ns.PetView() then
+            ns.TitledTip(self, L["Pet Builds"], L["Save your pet's talents and load them onto a pet of the same kind later."])
+        else
+            ns.TitledTip(self, L["Talent Builds"], L["Design and save builds offline — no points needed."])
+        end
     end)
     button:SetScript("OnLeave", function(self)
         self.hovered = false
@@ -187,7 +191,7 @@ function ns.BuildDropdown(footer)
     end)
     button:SetScript("OnClick", function(self)
         GameTooltip_Hide()
-        addon.Menu.Open(self, rootEntries())
+        addon.Menu.Open(self, ns.PetView() and ns.PetMenuEntries() or rootEntries())
         PlaySound("igMainMenuOptionCheckBoxOn")
         syncArrow(self)
     end)

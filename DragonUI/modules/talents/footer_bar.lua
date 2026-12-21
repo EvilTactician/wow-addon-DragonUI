@@ -250,7 +250,12 @@ function ns.UpdateFooter()
 
     bar.exit:SetShownCompat(edit)
     bar.import:SetShownCompat(inspect)
-    bar.dropdown:SetShownCompat(live and not pet)
+    bar.dropdown:SetShownCompat(live)
+    if pet then
+        ns.Call("SetDropdownLabel", L["Pet Builds"])
+    elseif not edit then
+        ns.Call("SetDropdownLabel", nil)
+    end
     bar.search:SetShownCompat(live or browsing)
 
     ns.Call("ShowOrb", not inspect and not glyph and not edit)

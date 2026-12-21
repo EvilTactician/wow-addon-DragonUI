@@ -1,10 +1,10 @@
-# 🐉 DragonUI 3.2.35 for 3.3.5a
+# 🐉 DragonUI 3.2.36 for 3.3.5a
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-3.2.35-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
+[![Version](https://img.shields.io/badge/Version-3.2.36-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **A modular, retail-inspired UI addon for World of Warcraft 3.3.5a (Wrath of the Lich King).**
@@ -85,6 +85,9 @@ It is developed and tested on an AzerothCore server with playerbots and individu
 - **Talent plans**: follow a saved build while levelling. The talent window marks only
   the points the build still wants, as a red +N, and the marks disappear as you spend
   them.
+- **Pet talent builds**: on the pet's talent page, the builds menu saves your pet's
+  talents and loads them onto any pet with the same tree (Ferocity, Tenacity or Cunning)
+  as staged points. Addons can save pet builds too (`DragonUI.API.SavePetTalentBuild`).
 
 ## 📥 Download
 
