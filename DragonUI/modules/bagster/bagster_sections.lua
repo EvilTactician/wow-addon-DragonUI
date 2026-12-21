@@ -5,7 +5,7 @@
 -- Sectioned inventory (optional, off by default): replaces the inventory's category tabs with one view
 -- where the items are split into labelled sections: a top row (Hearthstone, Potion, Food, Consumable,
 -- Ammo, Devices, Quest), then Equipment (Armor, Weapon, Trinket), Crafting, Miscellaneous, and Empty (one slot
--- showing how many are free). Section titles fold on click. The rarity filter, search and bag column stay.
+-- showing how many are free, then one per kind of special bag such as a quiver, all in one row). Section titles fold on click. The rarity filter, search and bag column stay.
 -- Inventory only; the bank keeps its tabs. Stored as modules.bagster.sections (+ sections_collapsed).
 local addon = select(2, ...)
 local mod = addon.BagsterModule
@@ -173,6 +173,21 @@ local function Labels()
     -- Arrows and bullets (item class "Projectile").
     labels.projectileType = projectile or "Projectile"
     return labels
+end
+
+-- Short names for bags that only take one kind of item, by container family (enUS; other locales use the bag's own subtype).
+local SPECIAL_BAG_NAMES = {
+    [1] = "Quiver", [2] = "Ammo Pouch", [4] = "Soul Bag", [8] = "Leatherworking", [16] = "Inscription",
+    [32] = "Herb Bag", [64] = "Enchanting", [128] = "Engineering", [512] = "Gem Bag", [1024] = "Mining",
+}
+
+local function SpecialBagLabel(frame, bag, bagType)
+    if GetLocale() ~= "enUS" then
+        local link = mod("BagSlotInfo"):GetItemInfo(frame:GetPlayer(), bag)
+        local subType = link and select(7, GetItemInfo(link))
+        if subType then return subType end
+    end
+    return SPECIAL_BAG_NAMES[bagType] or SPECIAL_BAG_NAMES[1]
 end
 
 -- Bucket key for an item link; nil link means an empty slot.
@@ -350,7 +365,7 @@ local function Flow(self, sections, s, size, width, apply, placed)
                 if apply then
                     if block.label then
                         -- Only the Hearthstone label is cut to its one-slot block; the others show in full.
-                        local cut = (block.key == "hearth")
+                        local cut = (block.key == "hearth") or block.cut
                         Header(used * cell, y, cut and (w * cell - 2) or max(w * cell, 40), block.label, false, nil, nil, nil, cut)
                     end
                     for i, item in ipairs(block.items) do
@@ -382,6 +397,8 @@ local SECTION_DEFS = {
 
 -- Scratch tables reused between layouts (layouts only run when the inventory actually changes).
 local buckets, emptyItems, placed, sections = {}, {}, {}, {}
+-- Free space in bags that only take one kind of item (quiver, soul bag, herb bag, ...), counted per bag kind.
+local specialOrder, specialEmpty, specialLabel, emptyReps = {}, {}, {}, {}
 
 local function SectionLayout(self, parent)
     local width, height = self:GetWidth(), self:GetHeight()
@@ -396,12 +413,27 @@ local function SectionLayout(self, parent)
     local L = Labels()
     for _, list in pairs(buckets) do wipe(list) end
     wipe(emptyItems)
+    wipe(specialOrder)
+    for _, list in pairs(specialEmpty) do wipe(list) end
+    wipe(emptyReps)
     local items = self.items
     for _, bag in ipairs(self.bags) do
         local numSlots = self:GetBagSize(bag)
         if numSlots > 0 and parent:IsShowingBag(bag) then
             -- Empty keyring slots only take keys: not free bag space, so neither counted nor shown.
             local keyring = (bag == KEYRING_CONTAINER)
+            local bagType = (not keyring) and self:GetBagType(bag) or 0
+            local emptyList = emptyItems
+            if bagType ~= 0 then
+                emptyList = specialEmpty[bagType]
+                if not emptyList then
+                    emptyList = {}
+                    specialEmpty[bagType] = emptyList
+                end
+                if not specialLabel[bagType] or #emptyList == 0 then
+                    specialLabel[bagType] = SpecialBagLabel(self, bag, bagType)
+                end
+            end
             for slot = 1, numSlots do
                 local item = items[ToIndex(bag, slot)]
                 if item then
@@ -409,7 +441,10 @@ local function SectionLayout(self, parent)
                     item._sectionKey = key
                     SetInset(item, 2)
                     if key == "empty" then
-                        if not keyring then emptyItems[#emptyItems + 1] = item end
+                        if not keyring then
+                            if bagType ~= 0 and #emptyList == 0 then specialOrder[#specialOrder + 1] = bagType end
+                            emptyList[#emptyList + 1] = item
+                        end
                     else
                         local list = buckets[key]
                         if not list then
@@ -443,12 +478,26 @@ local function SectionLayout(self, parent)
         Add(def[1], def[2] and L[def[2]], def[3], def[4])
     end
 
-    -- Empty: one slot standing for all of them, labelled with the total.
-    local emptyCount = #emptyItems
-    local emptyRep = emptyItems[1]
-    if emptyRep then
-        sections[#sections + 1] = { key = "empty", collapsible = false,
-            blocks = { { key = "empty", label = L.empty, items = { emptyRep } } } }
+    -- Empty: one slot standing for all general free space, labelled with the total, then one per kind of
+    -- special bag with its own total. All in one row, so the inventory never grows taller for them.
+    local emptyBlocks
+    local function AddEmpty(list, label)
+        local rep = list[1]
+        if not rep then return end
+        emptyReps[rep] = #list
+        emptyBlocks = emptyBlocks or {}
+        emptyBlocks[#emptyBlocks + 1] = { key = "empty", label = label, items = { rep } }
+    end
+    AddEmpty(emptyItems, L.empty)
+    for _, bagType in ipairs(specialOrder) do
+        AddEmpty(specialEmpty[bagType], specialLabel[bagType])
+    end
+    if emptyBlocks then
+        -- Several one-slot blocks side by side: cut each label to its slot so they don't run into each other.
+        if #emptyBlocks > 1 then
+            for _, block in ipairs(emptyBlocks) do block.cut = true end
+        end
+        sections[#sections + 1] = { key = "empty", collapsible = false, blocks = emptyBlocks }
     end
 
     -- Largest scale that fits; below the floor the frame grows instead.
@@ -466,15 +515,15 @@ local function SectionLayout(self, parent)
 
     for _, item in pairs(items) do
         if not placed[item] then item:Hide() end
-        if item ~= emptyRep and item._sectionEmptyCount then
+        if not emptyReps[item] and item._sectionEmptyCount then
             -- No longer the Empty stand-in (it may hold an item now): show its own count again.
             item._sectionEmptyCount = nil
             item:Update()
         end
     end
-    if emptyRep then
-        emptyRep._sectionEmptyCount = emptyCount
-        SetItemButtonCount(emptyRep, emptyCount)
+    for rep, count in pairs(emptyReps) do
+        rep._sectionEmptyCount = count
+        SetItemButtonCount(rep, count)
     end
     wipe(placed)
 
