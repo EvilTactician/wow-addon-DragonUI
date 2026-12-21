@@ -3,20 +3,22 @@
 local addon = select(2, ...)
 local TM = addon.TalentModule
 local ns = TM.ns
+local L = addon.L
 
 -- Public talent-build API for other addons (e.g. JournalGearGuide saving its recommended builds).
+-- Version 2 adds pet builds (SavePetTalentBuild, HasPetTalentBuild).
 -- Kept small and stable on purpose: callers rely on DragonUI.API, never on DragonUI's internals.
 -- Saved builds land in the same storage as imported ones, so they can be renamed, edited,
 -- deleted, shared and followed as a plan like any other.
 
-local floor, min, max = math.floor, math.min, math.max
+local floor, min, max, format = math.floor, math.min, math.max, string.format
 
 local NAME_LIMIT = 40
 local INDEX_LIMIT = 255
 
 addon.API = addon.API or {}
 local API = addon.API
-API.version = 1
+API.version = 2
 
 -- Cut to `limit` bytes without splitting a UTF-8 character.
 local function cutName(text, limit)
@@ -143,4 +145,66 @@ function API.SaveTalentBuild(classToken, name, ranks, reqLevel)
     })
     if record then return "saved" end
     return nil, "doesn't fit your talent trees"
+end
+
+-- Pet builds (version 2) -------------------------------------------------------------------------
+
+-- A pet has 16 points at level 80, 20 with Beast Mastery.
+local PET_POINT_LIMIT = 20
+
+-- A fresh copy of the caller's { [talent id] = rank }, or nil plus a reason. A rank of 0 is the same as absent.
+local function readPetTalents(raw)
+    if type(raw) ~= "table" then return nil, "talents must be a table" end
+    local talents, total = {}, 0
+    for id, rank in pairs(raw) do
+        if not isWhole(id) or id < 1 or id > 65535 then return nil, "a talent id is not a whole number" end
+        if not isWhole(rank) or rank < 0 or rank > 9 then return nil, "a rank is not a whole number from 1 to 9" end
+        if rank > 0 then
+            talents[id] = rank
+            total = total + rank
+        end
+    end
+    if total < 1 then return nil, "no points" end
+    if total > PET_POINT_LIMIT then return nil, "too many points" end
+    return talents
+end
+
+local function sameTalents(a, b)
+    for id, rank in pairs(a) do
+        if (tonumber(b[id]) or 0) ~= rank then return false end
+    end
+    for id, rank in pairs(b) do
+        if (tonumber(a[id]) or 0) ~= (tonumber(rank) or 0) then return false end
+    end
+    return true
+end
+
+-- True when that pet tree ("Ferocity", "Tenacity" or "Cunning") already has a stored build with this
+-- exact name and these exact talents.
+function API.HasPetTalentBuild(tree, name, talents)
+    if not ns.PET_TREES[tree or ""] then return false end
+    local cleanName = readName(name)
+    local cleanTalents = cleanName and readPetTalents(talents)
+    if not cleanTalents then return false end
+    for _, build in ipairs(ns.PetBuildBucket(tree)) do
+        if build.name == cleanName and type(build.talents) == "table" and sameTalents(cleanTalents, build.talents) then
+            return true
+        end
+    end
+    return false
+end
+
+-- tree: "Ferocity", "Tenacity" or "Cunning"; talents: { [talent id] = rank } (the id in a talent link,
+-- Talent.dbc's). Returns "saved", "exists", or nil plus a short reason. Whether the talents fit a given
+-- pet is checked when the build is loaded onto it.
+function API.SavePetTalentBuild(tree, name, talents)
+    if type(tree) ~= "string" or not ns.PET_TREES[tree] then return nil, "not a pet talent tree" end
+    local cleanName = readName(name)
+    if not cleanName then return nil, "no name" end
+    local cleanTalents, reason = readPetTalents(talents)
+    if not cleanTalents then return nil, reason end
+    if API.HasPetTalentBuild(tree, cleanName, cleanTalents) then return "exists" end
+    table.insert(ns.PetBuildBucket(tree), { name = cleanName, talents = cleanTalents })
+    ns.Notify(format(L["Build saved: %s"], cleanName), "ok")
+    return "saved"
 end
