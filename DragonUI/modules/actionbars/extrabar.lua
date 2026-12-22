@@ -1714,7 +1714,7 @@ local function IsVehicleArtStyle()
 end
 
 function BarProto:SetupVehicleVisibility()
-    if not self.container then return end
+    if not self.container or not self.applied then return end -- a disabled bar must stay hidden
     if InCombatLockdown() then
         addon.CombatQueue:Add(self.id .. "_vehicle_vis", self.SetupVehicleVisibility, self)
         return
