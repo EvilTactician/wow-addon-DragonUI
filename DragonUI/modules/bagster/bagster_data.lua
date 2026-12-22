@@ -117,11 +117,16 @@ do
     -- from updateBag would resolve as a global nil without this.
     local scheduleDeferredBagCheck
 
+    -- Any running duration counts, "enable" or not: a potion used in combat greys out without a sweep.
+    local function isCoolingDown(bagId, slotId)
+        local _, duration = GetContainerItemCooldown(bagId, slotId)
+        return (duration or 0) > 0
+    end
+
     local function addItem(bagId, slotId)
         local texture, count, locked, quality, readable, lootable, itemLink =
             GetContainerItemInfo(bagId, slotId)
-        local start, duration, enable = GetContainerItemCooldown(bagId, slotId)
-        local onCooldown = (start > 0 and duration > 0 and enable > 0)
+        local onCooldown = isCoolingDown(bagId, slotId)
 
         Slots:Set(bagId, slotId, itemLink, count, locked, onCooldown)
         sendMessage("ITEM_SLOT_ADD", bagId, slotId, itemLink, count, onCooldown)
@@ -143,6 +148,7 @@ do
             if not (prevLink == itemLink and prevCount == count) then
                 item[1] = itemLink
                 item[2] = count
+                item[4] = isCoolingDown(bagId, slotId)
                 sendMessage("ITEM_SLOT_UPDATE", bagId, slotId, itemLink, count)
             end
         else
@@ -218,10 +224,12 @@ do
         for slot = 1, size do
             local item = Slots(bagId, slot)
             if item then
-                local start, duration, enable = GetContainerItemCooldown(bagId, slot)
-                local onCooldown = (start > 0 and duration > 0 and enable > 0)
-                item[4] = onCooldown
-                sendMessage("ITEM_SLOT_UPDATE_COOLDOWN", bagId, slot)
+                -- Only slots on cooldown, or just off it, have anything to redraw.
+                local wasCoolingDown = item[4]
+                item[4] = isCoolingDown(bagId, slot)
+                if wasCoolingDown or item[4] then
+                    sendMessage("ITEM_SLOT_UPDATE_COOLDOWN", bagId, slot)
+                end
             end
         end
     end

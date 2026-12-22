@@ -597,6 +597,19 @@ local function syncItems()
     if took then syncFadeHoverFrames() end
 end
 
+-- Game events ask for a rebuild instead of running one: looting a quest item can fire several of them in
+-- one frame, and one pass on the next frame covers them all. No parent, so a hidden UI doesn't hold it up.
+local refreshQueue = CreateFrame("Frame")
+refreshQueue:Hide()
+refreshQueue:SetScript("OnUpdate", function(self)
+    self:Hide()
+    OT.Refresh()
+end)
+
+local function queueRefresh()
+    refreshQueue:Show()
+end
+
 -- Blizzard re-anchors every POI to its own hidden lines on each pass of its tracker.
 local function afterWatchFrameUpdate()
     if not OT.silenced then return end
@@ -613,7 +626,7 @@ local function afterWatchFrameUpdate()
     if ourMapOpen() then return end
     for _, block in ipairs(blockPool) do
         if block:IsShown() and block.questID and not block.poi and findPOI(block.questID) then
-            OT.Refresh()
+            queueRefresh()
             return
         end
     end
@@ -937,6 +950,7 @@ local function screenRoom(least)
 end
 
 function OT.Refresh()
+    refreshQueue:Hide()
     if not (frame and content and OT.enabled) then return end
     local blocks = collect()
     local width, lineWidth, wide = trackerMetrics()
@@ -1120,7 +1134,7 @@ local function build()
     -- drive WorldMapFrame_UpdateMap from our own execution and block the blob frame in combat.
     events:RegisterEvent("WORLD_MAP_UPDATE")
     events:RegisterEvent("QUEST_POI_UPDATE")
-    events:SetScript("OnEvent", OT.Refresh)
+    events:SetScript("OnEvent", queueRefresh)
 
     if WatchFrame_Update then hooksecurefunc("WatchFrame_Update", afterWatchFrameUpdate) end
     -- The map's own pick reaches the tracker's buttons too (WorldMapFrame_SelectQuestFrame).

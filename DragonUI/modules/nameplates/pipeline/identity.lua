@@ -1078,6 +1078,35 @@ end
 
 -- A raid mostly shares a few targets: fingerprint each mob against the plates once per pass.
 local groupTargetSeen = {}
+local groupTargetTapEnabled = false
+
+local function MatchGroupTarget(unit)
+    local guid = UnitGUID(unit)
+    if guid then
+        if groupTargetSeen[guid] then
+            return
+        end
+        groupTargetSeen[guid] = true
+    end
+    if groupTargetTapEnabled then
+        NP.tap.UpdateFromUnit(unit)
+    end
+    local owner = identity.FindPlateForUnit(unit)
+    if owner then
+        owner._matchedCastUnit = unit
+        if not NP.state.GetPlateGUID(owner) then
+            if guid then
+                NP.state.SetPlateGUID(owner, guid, {
+                    source = "GROUP_TARGET",
+                    confidence = C.GUID_CONFIDENCE.GROUP_TARGET,
+                })
+            end
+        end
+        if groupTargetTapEnabled and NP.engine and NP.engine.QueuePlate then
+            NP.engine.QueuePlate(owner, NP.engine.Callbacks.OnUpdateHealth)
+        end
+    end
+end
 
 function identity.RefreshGroupTargetMatches()
     NP.module._groupTargetMatchDirty = nil
@@ -1088,34 +1117,8 @@ function identity.RefreshGroupTargetMatches()
         end
     end
     wipe(groupTargetSeen)
-    local tapEnabled = NP.tap and NP.tap.IsEnabled()
-    ForEachGroupTargetUnit(function(unit)
-        local guid = UnitGUID(unit)
-        if guid then
-            if groupTargetSeen[guid] then
-                return
-            end
-            groupTargetSeen[guid] = true
-        end
-        if tapEnabled then
-            NP.tap.UpdateFromUnit(unit)
-        end
-        local owner = identity.FindPlateForUnit(unit)
-        if owner then
-            owner._matchedCastUnit = unit
-            if not NP.state.GetPlateGUID(owner) then
-                if guid then
-                    NP.state.SetPlateGUID(owner, guid, {
-                        source = "GROUP_TARGET",
-                        confidence = C.GUID_CONFIDENCE.GROUP_TARGET,
-                    })
-                end
-            end
-            if tapEnabled and NP.engine and NP.engine.QueuePlate then
-                NP.engine.QueuePlate(owner, NP.engine.Callbacks.OnUpdateHealth)
-            end
-        end
-    end)
+    groupTargetTapEnabled = NP.tap and NP.tap.IsEnabled()
+    ForEachGroupTargetUnit(MatchGroupTarget)
 end
 
 -- Per-frame context transitions (engine).

@@ -1851,6 +1851,18 @@ end
 -- HOOK SETUP FUNCTION
 -- ===============================================================
 
+-- A health change can arrive through both the bar's update and the member frame's event (which of them
+-- fires depends on the predictedHealth CVar); whichever comes second in a frame has nothing new to write.
+local function UpdateHealthTextOnce(healthbar, unit)
+    local now, health, maxHealth = GetTime(), UnitHealth(unit), UnitHealthMax(unit)
+    if healthbar.DragonUI_TextAt == now and healthbar.DragonUI_TextHealth == health
+        and healthbar.DragonUI_TextMax == maxHealth then
+        return
+    end
+    healthbar.DragonUI_TextAt, healthbar.DragonUI_TextHealth, healthbar.DragonUI_TextMax = now, health, maxHealth
+    UpdateHealthText(healthbar, false)
+end
+
 -- Setup all necessary hooks for party frames
 local function SetupPartyHooks()
     -- PetFrame's hover shows the same PartyMemberBuffTooltip, so only party callers are filtered.
@@ -1968,7 +1980,7 @@ local function SetupPartyHooks()
         if frame:GetName() and frame:GetName():match("^PartyMemberFrame%d+$") then
             local healthbar = _G[frame:GetName() .. 'HealthBar']
             if healthbar then
-                UpdateHealthText(healthbar, false)
+                UpdateHealthTextOnce(healthbar, PARTY_UNIT_TOKENS[frame:GetID()])
             end
         end
     end)
@@ -1976,10 +1988,11 @@ local function SetupPartyHooks()
     -- These bars hear every unit's health/power events; Blizzard only acts on the bar's own unit.
     hooksecurefunc("UnitFrameHealthBar_Update", function(statusbar, unit)
         if not statusbar or unit ~= statusbar.unit then return end
-        if statusbar:GetName() and statusbar:GetName():match("^PartyMemberFrame%dHealthBar$") then
+        local id = statusbar:GetName() and statusbar:GetName():match("^PartyMemberFrame(%d)HealthBar$")
+        if id then
             -- Drive our overlay from the native bar (read-only); never clip the native texture.
             ApplyHealthBarClipping(statusbar, statusbar:GetValue())
-            UpdateHealthText(statusbar, false)
+            UpdateHealthTextOnce(statusbar, PARTY_UNIT_TOKENS[tonumber(id)])
         end
     end)
 

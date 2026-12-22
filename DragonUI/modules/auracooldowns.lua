@@ -375,7 +375,10 @@ local function UpdateAllTrackedCooldowns()
     if not tracked then return end
 
     for cooldown in pairs(tracked) do
-        UpdateCooldownText(cooldown)
+        -- Empty slots had their text hidden when they emptied; only running timers need the tick.
+        if (cooldown._duiAuraStart or 0) > 0 and (cooldown._duiAuraDuration or 0) > 0 then
+            UpdateCooldownText(cooldown)
+        end
     end
 end
 
@@ -503,6 +506,9 @@ local function RegisterModuleEvents()
     end
 
     local eventFrame = CreateFrame("Frame")
+    -- The TargetFrame_UpdateAuras hook scans on every aura change of a unit that exists, so the events
+    -- only cover what it can't: no hook, a cleared target or focus, and entering the world.
+    local hooked = AuraCooldownsModule.hooks.targetFrameUpdateHooked
     eventFrame:SetScript("OnEvent", function(_, event, unit)
         if event == "UNIT_AURA" then
             if unit == "target" then
@@ -510,16 +516,19 @@ local function RegisterModuleEvents()
             elseif unit == "focus" then
                 ScanAuraCooldownsForFrame("FocusFrame")
             end
-            return
+        elseif event == "PLAYER_TARGET_CHANGED" then
+            if not (hooked and UnitExists("target")) then ScanAuraCooldownsForFrame("TargetFrame") end
+        elseif event == "PLAYER_FOCUS_CHANGED" then
+            if not (hooked and UnitExists("focus")) then ScanAuraCooldownsForFrame("FocusFrame") end
+        else
+            ScanAllAuraCooldowns()
         end
-
-        ScanAllAuraCooldowns()
     end)
 
     RegisterEvent(eventFrame, "PLAYER_ENTERING_WORLD")
     RegisterEvent(eventFrame, "PLAYER_TARGET_CHANGED")
     RegisterEvent(eventFrame, "PLAYER_FOCUS_CHANGED")
-    RegisterEvent(eventFrame, "UNIT_AURA")
+    if not hooked then RegisterEvent(eventFrame, "UNIT_AURA") end
 
     AuraCooldownsModule.frames.eventFrame = eventFrame
 end

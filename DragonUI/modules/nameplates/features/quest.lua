@@ -33,9 +33,7 @@ local objectiveTypeIndex = {}
 local indexBuilt = false
 -- Bumped on every quest log event; part of each plate's scan cache key.
 local questLogVersion = 0
--- Engine tick of the last rebuild; coalesces QUEST_LOG_UPDATE bursts within a tick.
-local lastBuildFrame = nil
--- Engine tick a quest change was seen; a deferred rebuild runs one tick later because the
+-- Engine tick a quest change was seen; the rebuild runs one tick later, once per burst, because the
 -- first QUEST_LOG_UPDATE after accepting often carries an empty leaderboard.
 local pendingRebuildFrame = nil
 
@@ -598,19 +596,13 @@ settleFrame:SetScript("OnUpdate", function(self)
     QueueQuestRefresh()
 end)
 
--- Quest changed: rebuild indexes now (coalesced per tick), bump version, refresh.
+-- Quest changed: the engine tick rebuilds the indexes and refreshes the icons on the next frame.
 function NP.quest.OnQuestLogChanged()
     local q = NP.config.GetCfg().questIcons
     if not q or q.enabled ~= true then return end
-    local frame = NP.module and NP.module._engineFrame
-    if frame == nil or lastBuildFrame ~= frame then
-        lastBuildFrame = frame
-        DoRebuildIndexes()
-    end
-    pendingRebuildFrame = frame or 0
+    pendingRebuildFrame = NP.module and NP.module._engineFrame or 0
     settleAt = GetTime() + SETTLE_DELAY
     settleFrame:Show()
-    QueueQuestRefresh()
 end
 
 -- Engine tick hook: re-run the rebuild once the post-accept leaderboard has settled.
@@ -618,7 +610,6 @@ function NP.quest.TickDeferredRebuild(currentFrame)
     if pendingRebuildFrame == nil then return end
     if currentFrame and currentFrame > pendingRebuildFrame then
         pendingRebuildFrame = nil
-        lastBuildFrame = currentFrame
         DoRebuildIndexes()
         QueueQuestRefresh()
     end
@@ -688,6 +679,5 @@ function NP.quest.ClearIndex()
     wipe(staticLootCache)
     lootCacheProviderId = nil
     indexBuilt = false
-    lastBuildFrame = nil
     pendingRebuildFrame = nil
 end

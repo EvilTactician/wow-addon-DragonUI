@@ -650,43 +650,39 @@ function NP.gather.SyncPower(plateData, unit)
     local bar = plateData.minaPo
     if not bar then return end
 
-    local function finish()
-        NP.layout.RelayoutCastStack(plateData)
-    end
-
     if NP.gather.IsTotemIconOnlyActive(plateData) then
         HidePowerBar(plateData)
-        finish()
+        NP.layout.RelayoutCastStack(plateData)
         return
     end
 
     local cfg = NP.config.GetCfg()
     if cfg.showPowerBar == false then
         HidePowerBar(plateData)
-        finish()
+        NP.layout.RelayoutCastStack(plateData)
         return
     end
 
     unit = unit or NP.identity.ResolvePlateUnit(plateData)
     if not unit or not UnitExists(unit) then
         HidePowerBar(plateData)
-        finish()
+        NP.layout.RelayoutCastStack(plateData)
         return
     end
 
     if unit == "target" and not NP.identity.IsTargetPlate(plateData) then
         HidePowerBar(plateData)
-        finish()
+        NP.layout.RelayoutCastStack(plateData)
         return
     elseif unit == "mouseover" and not NP.identity.IsMouseoverPlate(plateData) then
         HidePowerBar(plateData)
-        finish()
+        NP.layout.RelayoutCastStack(plateData)
         return
     end
 
     if cfg.powerPlayersOnly ~= false and UnitIsPlayer and not UnitIsPlayer(unit) then
         HidePowerBar(plateData)
-        finish()
+        NP.layout.RelayoutCastStack(plateData)
         return
     end
 
@@ -695,7 +691,7 @@ function NP.gather.SyncPower(plateData, unit)
     local maxVal = UnitPowerMax(unit, powerType)
     if not maxVal or maxVal <= 0 then
         HidePowerBar(plateData)
-        finish()
+        NP.layout.RelayoutCastStack(plateData)
         return
     end
 
@@ -736,7 +732,7 @@ function NP.gather.SyncPower(plateData, unit)
             plateData.minaPoPct:Hide()
         end
     end
-    finish()
+    NP.layout.RelayoutCastStack(plateData)
 end
 
 -- Native level text snapshot for a plate (settle-gated; "??" for boss plates).
@@ -954,16 +950,13 @@ function NP.gather.SyncName(plateData, unit)
         elseif headline and NP.gather.IsFriendlyNPCNameOnlyActive(plateData) then
             wantStatic = cfg.friendlyNPCNameOnlyTitle == true
         end
-        local parts = {}
-        if wantStatic and plateData._subtitleText then
-            parts[#parts + 1] = plateData._subtitleText
-        end
+        local subtitle = wantStatic and plateData._subtitleText or nil
         if nameOnly and cfg.friendlyNameOnlyAFK and plateData._afkState then
-            parts[#parts + 1] = "<AFK>"
+            subtitle = subtitle and (subtitle .. " <AFK>") or "<AFK>"
         end
 
-        if #parts > 0 then
-            plateData.minaSubTitle:SetText(table.concat(parts, " "))
+        if subtitle then
+            plateData.minaSubTitle:SetText(subtitle)
             plateData.minaSubTitle:Show()
         else
             plateData.minaSubTitle:Hide()
