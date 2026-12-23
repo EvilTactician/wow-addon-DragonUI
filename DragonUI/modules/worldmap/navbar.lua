@@ -38,18 +38,22 @@ end
 local function floorLabel(index)
     local mapName = strupper(GetMapInfo() or "")
     local floor = DungeonUsesTerrainMap() and index - 1 or index
-    return _G["DUNGEON_FLOOR_" .. mapName .. floor] or string.format(FLOOR_NUMBER, index)
+    local names = WM.FloorNames[mapName]
+    return _G["DUNGEON_FLOOR_" .. mapName .. floor] or names and names[floor] or string.format(FLOOR_NUMBER, index)
 end
 
 -- No 3.3.5 call names an instance map, so the player's own is remembered while it is on screen
--- and the zone text vouches for that one only.
+-- and the zone text vouches for that one only. Any other goes by its entrance.
 local ownArea
+-- Zone area ids to the zones' names, for the zones that have been on screen.
+local zoneOfArea = {}
 local function instanceMapName()
     if not GetMapInfo() then return end
     local area = GetCurrentMapAreaID()
     local x, y = GetPlayerMapPosition("player")
     if x ~= 0 or y ~= 0 then ownArea = area end
     if area == ownArea then return GetRealZoneText() end
+    return WM.DungeonOfMap((area or 0) - 1)
 end
 
 -- The name of the map on screen, for the breadcrumb and the quest log's zone header.
@@ -99,11 +103,16 @@ local function trail()
             list = function() return zoneList(continent) end }
         local zoneName = zone > 0 and zoneNames(continent)[zone]
         if zoneName then
+            zoneOfArea[(GetCurrentMapAreaID() or 0) - 1] = zoneName
             crumbs[#crumbs + 1] = { name = zoneName .. WM.ZoneLevelSuffix(GetMapInfo()),
                 onClick = function() SetMapZoom(continent, zone) end }
         end
     else
-        local name = instanceMapName()
+        local name, zone = instanceMapName()
+        -- The way back to the zone a dungeon was opened from.
+        if zone and zoneOfArea[zone] then
+            crumbs[#crumbs + 1] = { name = zoneOfArea[zone], onClick = function() SetMapByID(zone) end }
+        end
         if name then crumbs[#crumbs + 1] = { name = name } end
     end
     if GetNumDungeonMapLevels() > 1 then

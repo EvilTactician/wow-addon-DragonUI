@@ -5,6 +5,7 @@ Run from the repository root with Lua 5.1:
 ```sh
 lua5.1 tools/achievement_search_test.lua
 lua5.1 tools/bartender_handoff_test.lua
+lua5.1 tools/dungeon_maps_test.lua
 lua5.1 tools/feral_ap_tooltip_test.lua
 lua5.1 tools/guild_bank_slots_test.lua
 lua5.1 tools/keybinding_search_test.lua

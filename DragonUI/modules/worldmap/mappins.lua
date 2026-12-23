@@ -82,6 +82,7 @@ local function acquire(index)
         GameTooltip:SetText(self.name, 1, 1, 1)
         if self.kind then GameTooltip:AddLine(self.kind, 0.8, 0.8, 0.8) end
         if self.note then GameTooltip:AddLine(self.note, 0.1, 1, 0.1) end
+        if self.dungeonMap then GameTooltip:AddLine(L["Click to view on Map"], 0.1, 1, 0.1) end
         for _, quest in ipairs(self.quests or EMPTY) do addQuestLine(quest) end
         local givers = self.givers or EMPTY
         for i = 1, math.min(#givers, GROUP_TOOLTIP_GIVERS) do
@@ -94,6 +95,13 @@ local function acquire(index)
         GameTooltip:Show()
     end)
     pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    pin:SetScript("OnClick", function(self)
+        if not self.dungeonMap then return end
+        PlaySound("igMainMenuOptionCheckBoxOn")
+        GameTooltip:Hide()
+        -- Without the map the pin stays, but no longer offers it.
+        if not WM.ShowDungeonMap(self.dungeonMap) then WM.RefreshMapPins() end
+    end)
     pool[index] = pin
     return pin
 end
@@ -104,6 +112,7 @@ local function styleEntrance(pin, entry)
     local kind = entry.raid and RAID or LFG_TYPE_DUNGEON
     local levels = WM.DungeonLevelText(entry.lfg, entry.raid)
     pin.kind = levels and (kind .. " " .. levels) or kind
+    pin.dungeonMap = WM.DungeonMapFor(entry)
     pin.icon:SetAtlasTexture(entry.raid and "map-entrance-raid" or "map-entrance-dungeon")
     pin:SetSize(ENTRANCE_SIZE, ENTRANCE_SIZE)
 end
@@ -447,7 +456,7 @@ function WM.RefreshMapPins()
             count = count + 1
             local pin = acquire(count)
             local previous = pin.name
-            pin.note, pin.quests, pin.givers = nil, nil, nil
+            pin.note, pin.quests, pin.givers, pin.dungeonMap = nil, nil, nil, nil
             pin.icon:SetDesaturated(false)
             pin.count:Hide()
             item.style(pin, item.entry)
