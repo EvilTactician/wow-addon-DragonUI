@@ -2,6 +2,7 @@
 ..\FrameXML\UI.xsd">
     <Script file="core.lua"/>
     <Script file="zonelevels.lua"/>
+    <Script file="floornames.lua"/>
     <Script file="navbar.lua"/>
     <Script file="pins.lua"/>
     <Script file="questlog.lua"/>

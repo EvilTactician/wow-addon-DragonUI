@@ -39,3 +39,15 @@ current = 11
 assert(not WM.ShowDungeonMap(WM.DungeonMapFor(kraul)) and current == 11, "the map moved")
 assert(WM.DungeonMapFor(kraul) == nil, "a missing map still offered")
 print("ok - a map the client lacks: map left alone, no longer offered")
+
+assert(loadfile("DragonUI/modules/worldmap/floornames.lua"))("DragonUI", addon)
+for map, floors in pairs(WM.FloorNames) do
+    local first, last, count = math.huge, 0, 0
+    for floor, name in pairs(floors) do
+        assert(type(name) == "string" and name ~= "", map)
+        first, last, count = math.min(first, floor), math.max(last, floor), count + 1
+    end
+    assert(map == string.upper(map) and first <= 1 and count == last - first + 1, "a floor missing in " .. map)
+end
+assert(WM.FloorNames.KARAZHAN[6] == "Master's Terrace")
+print("ok - every floor of a patched dungeon has a name")

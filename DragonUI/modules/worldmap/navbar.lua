@@ -38,7 +38,8 @@ end
 local function floorLabel(index)
     local mapName = strupper(GetMapInfo() or "")
     local floor = DungeonUsesTerrainMap() and index - 1 or index
-    return _G["DUNGEON_FLOOR_" .. mapName .. floor] or string.format(FLOOR_NUMBER, index)
+    local names = WM.FloorNames[mapName]
+    return _G["DUNGEON_FLOOR_" .. mapName .. floor] or names and names[floor] or string.format(FLOOR_NUMBER, index)
 end
 
 -- No 3.3.5 call names an instance map, so the player's own is remembered while it is on screen
