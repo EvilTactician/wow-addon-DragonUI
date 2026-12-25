@@ -5,4 +5,9 @@
     <Script file="roster.lua"/>
     <Script file="info.lua"/>
     <Script file="benefits.lua"/>
+    <!-- mod-playerbot-epgp's tabs: only there when its addon is connected. -->
+    <Script file="epgp.lua"/>
+    <Script file="standings.lua"/>
+    <Script file="lootlog.lua"/>
+    <Script file="progress.lua"/>
 </Ui>

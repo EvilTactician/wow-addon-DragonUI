@@ -474,10 +474,22 @@ local function Prune(now)
     end
 end
 
+-- mod-playerbot-epgp's addon lists the bids on a raid's epics itself, in the same place: those rolls are
+-- left to it, unless the roll still needs our buttons, and our list stands on top of its own.
+local function ListedByEPGP(roll, now)
+    local epgp = _G.PlayerbotEPGP
+    if type(epgp) ~= "table" or not epgp.IsRolling or NeedsButtons(roll, now) then return false end
+    local item = roll.link and tonumber(roll.link:match("item:(%d+)"))
+    return item ~= nil and epgp.IsRolling(item)
+end
+
 local function AnchorTracker()
     local anchor = _G.DragonUI_LootRollAnchor or _G.GroupLootFrame1
+    local bids = _G.PlayerbotEPGPRolls
     tracker:ClearAllPoints()
-    if anchor then
+    if bids and bids:IsShown() then
+        tracker:SetPoint("BOTTOMLEFT", bids, "TOPLEFT", 0, 0)
+    elseif anchor then
         tracker:SetPoint("BOTTOMLEFT", anchor, "BOTTOMRIGHT", 12, 0)
     else
         tracker:SetPoint("BOTTOM", UIParent, "BOTTOM", 280, 220)
@@ -494,20 +506,24 @@ Render = function()
     end
     ReadRoster()
     local previous
-    for i, roll in ipairs(rolls) do
-        local row = rows[i] or CreateRow()
-        rows[i] = row
-        FillRow(row, roll, now)
-        row:ClearAllPoints()
-        if previous then
-            row:SetPoint("BOTTOMLEFT", previous, "TOPLEFT", 0, 4)
-        else
-            row:SetPoint("BOTTOMLEFT", tracker, "BOTTOMLEFT", 0, 0)
+    local count = 0
+    for _, roll in ipairs(rolls) do
+        if not ListedByEPGP(roll, now) then
+            count = count + 1
+            local row = rows[count] or CreateRow()
+            rows[count] = row
+            FillRow(row, roll, now)
+            row:ClearAllPoints()
+            if previous then
+                row:SetPoint("BOTTOMLEFT", previous, "TOPLEFT", 0, 4)
+            else
+                row:SetPoint("BOTTOMLEFT", tracker, "BOTTOMLEFT", 0, 0)
+            end
+            row:Show()
+            previous = row
         end
-        row:Show()
-        previous = row
     end
-    for i = #rolls + 1, #rows do
+    for i = count + 1, #rows do
         rows[i].roll = nil
         rows[i]:Hide()
     end
