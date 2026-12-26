@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: |cff1784d1DragonUI|r
 ## Notes: |cffcaf7faRetail-inspired modular UI addon for WoW 3.3.5a (WotLK).|r
-## Version: 3.2.44-alpha
+## Version: 3.2.45-alpha
 ## Author: NeticSoul, EvilTactician
 ## SavedVariables: DragonUIDB
 ## OptionalDeps: Blizzard_TimeManager, Bartender4, ShadowedUnitFrames
@@ -24,7 +24,6 @@ libs\LibDeflate\LibDeflate.lua
 libs\LibHealComm-4.0\LibHealComm-4.0.xml
 libs\AbsorbsMonitor-1.0\AbsorbsMonitor-1.0.xml
 libs\LibSwingTimer-1.0\LibSwingTimer-1.0.lua
-libs\ModelViewLib\ModelViewLib.lua
 
 # Note: AceConfig-3.0 and AceGUI-3.0 moved to DragonUI_Options
 

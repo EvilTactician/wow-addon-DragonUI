@@ -101,6 +101,13 @@ local function setBanner(raid)
     end
 end
 
+-- Bosses the client draws far too large for a frame: the zoom that fits, and half their height in the view's
+-- units, which keeps them in the middle at any zoom.
+local OVERSIZED = {
+    [10184] = { 0.25, 0.9 },    -- Onyxia
+    [11502] = { 0.25, 0.9 },    -- Ragnaros
+}
+
 -- The client only shows a creature whose record it has: the server is asked to send it, and the model
 -- tried until it's there. Until then the last boss's model would stay up, so that goes first; its file still
 -- has to be told from the new one, as the client may go on naming it.
@@ -111,19 +118,19 @@ local function showModel(creature)
     model.tries, model.wait = 0, 0
     local last = model:GetModel()
     model.last = type(last) == "string" and last ~= "" and last or nil
-    ModelViewLib.BeforeLoad(model)
     model:ClearModel()
     if creature == 0 then
         model.ticker:Hide()
         return
     end
     EP.Api().Ask("MODEL", creature)
+    addon:ResetModelRotation(model, 0.4)
     model.ticker:Show()
 end
 
 local function buildModel(parent)
     -- A DressUpModel: this client draws a humanoid boss white in a PlayerModel.
-    local model = CreateFrame("DressUpModel", nil, parent)
+    local model = CreateFrame("DressUpModel", "DragonUIGuildBossModel", parent)
     model:SetPoint("TOPLEFT", parent, "TOPLEFT", 6, -6)
     model:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -6, -6)
     model:SetHeight(MODEL_H)
@@ -131,10 +138,7 @@ local function buildModel(parent)
     back:SetAllPoints(model)
     back:SetTexture(0, 0, 0, 0.35)
     model:SetScript("OnHide", function(self) self.stale = true end)
-    -- The Journal's viewer: it remembers how each boss was framed, for the whole account.
-    ModelViewLib.Wire(model, 0.4)
-    ModelViewLib.AddHint(model)
-    ModelViewLib.Bind(addon.db.global)
+    addon:WireModelView(model, { facing = 0.4, pivot = addon.ModelPivot.creature, panLimit = 8 })
 
     local ticker = CreateFrame("Frame", nil, parent)
     ticker:Hide()
@@ -145,12 +149,13 @@ local function buildModel(parent)
         local there = type(file) == "string" and file ~= ""
         -- The same file again: another boss with the same shape, or the old one. A few more tries settle it.
         if there and (file ~= model.last or model.tries >= 5) or model.tries >= 10 then
-            if there then ModelViewLib.Frame(model, model.creature) end
             self:Hide()
             return
         end
         model.tries, model.wait = model.tries + 1, 0.3
         model:SetCreature(model.creature)
+        -- With the load, not once it's there: a boss that appears and then changes size is worse.
+        addon:SetModelHome(model, unpack(OVERSIZED[model.creature] or {}))
     end)
     model.ticker = ticker
     return model
