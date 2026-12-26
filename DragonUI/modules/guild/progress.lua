@@ -101,14 +101,7 @@ local function setBanner(raid)
     end
 end
 
--- Bosses the client draws far too large for a frame: shown by the camera their portraits use.
-local CLOSE_UP = {
-    [10184] = true, [301000] = true,    -- Onyxia, and progression's level 60 one
-    [11502] = true,                     -- Ragnaros
-    [11583] = true,                     -- Nefarian
-    [32930] = true,                     -- Kologarn
-    [33288] = true,                     -- Yogg-Saron
-}
+-- Bosses are shown by the camera their portraits use: the client's own fit leaves many of them far too large.
 local PORTRAIT_CAMERA = 0
 
 -- In the model's place. nil or false takes it away.
@@ -172,12 +165,10 @@ local function buildModel(parent)
         if self.left <= 0 then self:Hide() end
     end)
     model.closeUp = closeUp
-    local wheel, down = model:GetScript("OnMouseWheel"), model:GetScript("OnMouseDown")
-    model:SetScript("OnMouseWheel", function(self, delta)
-        if not CLOSE_UP[self.creature] then wheel(self, delta) end
-    end)
+    local down = model:GetScript("OnMouseDown")
+    model:EnableMouseWheel(false)
     model:SetScript("OnMouseDown", function(self, button)
-        if not CLOSE_UP[self.creature] or button == "LeftButton" then down(self, button) end
+        if button == "LeftButton" then down(self, button) end
     end)
 
     local ticker = CreateFrame("Frame", nil, parent)
@@ -195,10 +186,8 @@ local function buildModel(parent)
         end
         model.tries, model.wait = model.tries + 1, 0.3
         model:SetCreature(model.creature)
-        if CLOSE_UP[model.creature] then
-            model.closeUp.left = 1.5
-            model.closeUp:Show()
-        end
+        model.closeUp.left = 1.5
+        model.closeUp:Show()
     end)
     model.ticker = ticker
     return model
