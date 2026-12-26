@@ -96,21 +96,17 @@ It is developed and tested on an AzerothCore server with playerbots and individu
 
 ## 📥 Download
 
-Download the
-[main branch](https://github.com/EvilTactician/wow-addon-DragonUI/archive/refs/heads/main.zip)
-and install both `DragonUI` and `DragonUI_Options` from that archive. Back up your
-`WTF` settings before updating. Report fork-specific bugs in
-[this repository's issue tracker](https://github.com/EvilTactician/wow-addon-DragonUI/issues).
+Download this fork's `main` branch archive and install both `DragonUI` and `DragonUI_Options` from it. Back up your `WTF` settings before updating, and report fork-specific bugs in this repository's [issue tracker](https://github.com/EvilTactician/wow-addon-DragonUI/issues).
 
-### Original upstream edition
+- **[Download this fork (`main` branch ZIP)](https://github.com/EvilTactician/wow-addon-DragonUI/archive/refs/heads/main.zip)** *(or click **Code → Download ZIP** at the top of the repository)*
 
-NeticSoul's own edition does not include this fork's additions or buildthehomelab's
-module integrations.
+### Upstream & Attribution
+This fork builds on [buildthehomelab/wow-addon-DragonUI](https://github.com/buildthehomelab/wow-addon-DragonUI), which periodically merges compatible changes from **NeticSoul**'s original DragonUI. NeticSoul's upstream edition does **not** include this fork's additions or `buildthehomelab`'s module integrations:
 
-| Method | Link |
-|--------|------|
-| **Latest stable release** | [Releases](https://github.com/NeticSoul/DragonUI/releases/latest) |
-| **Cutting-edge (main branch)** | [Download](https://github.com/NeticSoul/DragonUI/archive/refs/heads/main.zip) |
+| Method (Upstream: NeticSoul) | Link |
+| :--- | :--- |
+| Latest stable release | [Releases (v3.0)](https://github.com/NeticSoul/DragonUI/releases/tag/v3.0) |
+| Cutting-edge (`main` branch) | [Download ZIP](https://github.com/NeticSoul/DragonUI/archive/refs/heads/main.zip) |
 
 ## 📦 Installation
 
