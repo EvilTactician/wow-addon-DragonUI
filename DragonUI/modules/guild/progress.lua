@@ -22,10 +22,10 @@ local picked = {}           -- [expansion] = "map:difficulty"
 local bossKey
 
 local COLUMNS = {
-    { key = "name", label = L("Boss"), width = 172, indent = 22 },
+    { key = "name", label = L("Boss"), width = 156, indent = 22 },
     { key = "first", label = L("First kill"), width = 60 },
     { key = "kills", label = L("Kills"), width = 38, justify = "RIGHT" },
-    { key = "attempts", label = L("Attempts"), width = 58, justify = "RIGHT" },
+    { key = "attempts", label = L("Attempts"), width = 74, justify = "RIGHT" },
 }
 
 local function raids()
@@ -102,14 +102,17 @@ local function setBanner(raid)
 end
 
 -- The client only shows a creature whose record it has: the server is asked to send it, and the model
--- tried until it's there.
+-- tried until it's there. Until then the last boss's model would stay up, so that goes first; its file still
+-- has to be told from the new one, as the client may go on naming it.
 local function showModel(creature)
     local model = info.model
     if model.creature == creature and not model.stale then return end
     model.creature, model.stale = creature, nil
     model.tries, model.wait = 0, 0
+    local last = model:GetModel()
+    model.last = type(last) == "string" and last ~= "" and last or nil
+    model:ClearModel()
     if creature == 0 then
-        model:ClearModel()
         model.ticker:Hide()
         return
     end
@@ -136,7 +139,9 @@ local function buildModel(parent)
         model.wait = model.wait - elapsed
         if model.wait > 0 then return end
         local file = model.tries > 0 and model:GetModel()
-        if type(file) == "string" and file ~= "" or model.tries >= 10 then
+        local there = type(file) == "string" and file ~= ""
+        -- The same file again: another boss with the same shape, or the old one. A few more tries settle it.
+        if there and (file ~= model.last or model.tries >= 5) or model.tries >= 10 then
             self:Hide()
             return
         end

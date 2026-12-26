@@ -303,6 +303,9 @@ local function CreateRollButton(row, choice)
     end)
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        local roll, epgp = self:GetParent().roll, _G.PlayerbotEPGP
+        -- On an EPGP roll the choices mean something else.
+        if roll and type(epgp) == "table" and epgp.RollTooltip and epgp.RollTooltip(roll.id, self.choice) then return end
         GameTooltip:SetText(ChoiceLabel(self.choice))
         GameTooltip:Show()
     end)
