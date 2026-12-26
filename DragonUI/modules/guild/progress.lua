@@ -22,10 +22,10 @@ local picked = {}           -- [expansion] = "map:difficulty"
 local bossKey
 
 local COLUMNS = {
-    { key = "name", label = L("Boss"), width = 156, indent = 22 },
+    { key = "name", label = L("Boss"), width = 171, indent = 22 },
     { key = "first", label = L("First kill"), width = 60 },
     { key = "kills", label = L("Kills"), width = 38, justify = "RIGHT" },
-    { key = "attempts", label = L("Attempts"), width = 74, justify = "RIGHT" },
+    { key = "attempts", label = L("Attempts"), width = 64, justify = "RIGHT" },
 }
 
 local function raids()
@@ -111,13 +111,13 @@ local function showModel(creature)
     model.tries, model.wait = 0, 0
     local last = model:GetModel()
     model.last = type(last) == "string" and last ~= "" and last or nil
+    ModelViewLib.BeforeLoad(model)
     model:ClearModel()
     if creature == 0 then
         model.ticker:Hide()
         return
     end
     EP.Api().Ask("MODEL", creature)
-    addon:ResetModelRotation(model, 0.4)
     model.ticker:Show()
 end
 
@@ -131,7 +131,10 @@ local function buildModel(parent)
     back:SetAllPoints(model)
     back:SetTexture(0, 0, 0, 0.35)
     model:SetScript("OnHide", function(self) self.stale = true end)
-    addon:WireModelView(model, { facing = 0.4, pivot = addon.ModelPivot.creature })
+    -- The Journal's viewer: it remembers how each boss was framed, for the whole account.
+    ModelViewLib.Wire(model, 0.4)
+    ModelViewLib.AddHint(model)
+    ModelViewLib.Bind(addon.db.global)
 
     local ticker = CreateFrame("Frame", nil, parent)
     ticker:Hide()
@@ -142,6 +145,7 @@ local function buildModel(parent)
         local there = type(file) == "string" and file ~= ""
         -- The same file again: another boss with the same shape, or the old one. A few more tries settle it.
         if there and (file ~= model.last or model.tries >= 5) or model.tries >= 10 then
+            if there then ModelViewLib.Frame(model, model.creature) end
             self:Hide()
             return
         end

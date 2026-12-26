@@ -320,6 +320,6 @@ EP.on.standings = function(what)
 end
 
 GU.RegisterPane({
-    key = "standings", label = L("Raid Standings"), icon = "INV_Crown_01",
+    key = "standings", label = L("Raid Standings"), icon = "INV_Crown_02",
     build = build, side = buildSide, refresh = refresh, shown = ask, available = EP.Available,
 })
