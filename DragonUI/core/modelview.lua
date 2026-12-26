@@ -32,7 +32,7 @@ end
 -- The subject grows with the zoom while an offset stays worth the same pixels, so the travel needed
 -- to reach its edge grows with it.
 local function clampPan(state)
-    local limit = state.panLimit or PAN_LIMIT * state.zoom
+    local limit = PAN_LIMIT * state.zoom
     state.panH = clamp(state.panH, -limit, limit)
     state.panV = clamp(state.panV, -limit, limit)
 end
@@ -61,7 +61,7 @@ end
 
 function addon:ZoomModelView(model, notches)
     local state = view(model)
-    state.zoom = clamp(state.zoom * (ZOOM_STEP ^ notches), state.home and state.home / 2 or ZOOM_MIN, ZOOM_MAX)
+    state.zoom = clamp(state.zoom * (ZOOM_STEP ^ notches), ZOOM_MIN, ZOOM_MAX)
     clampPan(state)
     apply(model)
 end
@@ -76,17 +76,8 @@ end
 
 function addon:ResetModelView(model)
     local state = view(model)
-    state.zoom, state.panH, state.panV = state.home or 1, 0, 0
+    state.zoom, state.panH, state.panV = 1, 0, 0
     apply(model)
-end
-
--- For a subject the client's fit leaves far too large: the zoom to start from, and its own pivot. Call it
--- straight after the load, which starts the view clean; nil for both goes back to the usual.
-function addon:SetModelHome(model, zoom, pivot)
-    local state = view(model)
-    state.usualPivot = state.usualPivot or state.pivot
-    state.home, state.pivot = zoom, pivot or state.usualPivot
-    addon:ResetModelView(model)
 end
 
 function addon:ResetModelRotation(model, facing)
@@ -155,7 +146,6 @@ function addon:WireModelView(model, opts)
     -- Taken on any call, not just the first: the strip builders wire a model their caller already did.
     local state = view(model)
     state.pivot = opts.pivot or state.pivot or 0
-    state.panLimit = opts.panLimit
 
     if model._duiViewWired then return end
     model._duiViewWired = true

@@ -101,18 +101,15 @@ local function setBanner(raid)
     end
 end
 
--- Bosses the client draws far too large for a frame: the zoom that fits, and half their height in the view's
--- units, which keeps them in the middle at any zoom.
-local OVERSIZED = {
-    [10184] = { 0.144, 6.76 },  -- Onyxia
+-- Bosses the client draws far too large for a frame: shown by the camera their portraits use.
+local CLOSE_UP = {
+    [10184] = true, [301000] = true,    -- Onyxia, and progression's level 60 one
+    [11502] = true,                     -- Ragnaros
+    [11583] = true,                     -- Nefarian
+    [32930] = true,                     -- Kologarn
+    [33288] = true,                     -- Yogg-Saron
 }
-
--- And those no zoom makes presentable: the raid's picture instead.
-local PICTURE_ONLY = {
-    [11502] = true,             -- Ragnaros
-    [32930] = true,             -- Kologarn
-    [33288] = true,             -- Yogg-Saron
-}
+local PORTRAIT_CAMERA = 0
 
 -- In the model's place. nil or false takes it away.
 local function showPicture(raid)
@@ -131,12 +128,12 @@ end
 -- has to be told from the new one, as the client may go on naming it.
 local function showModel(creature, raid)
     local model = info.model
-    if PICTURE_ONLY[creature] then creature = 0 end
     model.raid = raid
     if model.creature == creature and not model.stale and (creature ~= 0 or model.pictured == raid) then return end
     model.pictured = raid
     model.creature, model.stale = creature, nil
     model.tries, model.wait = 0, 0
+    model.closeUp:Hide()
     local last = model:GetModel()
     model.last = type(last) == "string" and last ~= "" and last or nil
     model:ClearModel()
@@ -163,7 +160,25 @@ local function buildModel(parent)
     info.picture:SetAllPoints(model)
     info.picture:Hide()
     model:SetScript("OnHide", function(self) self.stale = true end)
-    addon:WireModelView(model, { facing = 0.4, pivot = addon.ModelPivot.creature, panLimit = 8 })
+    addon:WireModelView(model, { facing = 0.4, pivot = addon.ModelPivot.creature })
+
+    -- The model takes a few frames to swap in and brings its own camera, so the close-up is set until it stays.
+    -- Zooming and moving would only lose the head: they're off.
+    local closeUp = CreateFrame("Frame", nil, model)
+    closeUp:Hide()
+    closeUp:SetScript("OnUpdate", function(self, elapsed)
+        self.left = self.left - elapsed
+        model:SetCamera(PORTRAIT_CAMERA)
+        if self.left <= 0 then self:Hide() end
+    end)
+    model.closeUp = closeUp
+    local wheel, down = model:GetScript("OnMouseWheel"), model:GetScript("OnMouseDown")
+    model:SetScript("OnMouseWheel", function(self, delta)
+        if not CLOSE_UP[self.creature] then wheel(self, delta) end
+    end)
+    model:SetScript("OnMouseDown", function(self, button)
+        if not CLOSE_UP[self.creature] or button == "LeftButton" then down(self, button) end
+    end)
 
     local ticker = CreateFrame("Frame", nil, parent)
     ticker:Hide()
@@ -180,8 +195,10 @@ local function buildModel(parent)
         end
         model.tries, model.wait = model.tries + 1, 0.3
         model:SetCreature(model.creature)
-        -- With the load, not once it's there: a boss that appears and then changes size is worse.
-        addon:SetModelHome(model, unpack(OVERSIZED[model.creature] or {}))
+        if CLOSE_UP[model.creature] then
+            model.closeUp.left = 1.5
+            model.closeUp:Show()
+        end
     end)
     model.ticker = ticker
     return model
