@@ -104,21 +104,43 @@ end
 -- Bosses the client draws far too large for a frame: the zoom that fits, and half their height in the view's
 -- units, which keeps them in the middle at any zoom.
 local OVERSIZED = {
-    [10184] = { 0.25, 0.9 },    -- Onyxia
-    [11502] = { 0.25, 0.9 },    -- Ragnaros
+    [10184] = { 0.144, 6.76 },  -- Onyxia
 }
+
+-- And those no zoom makes presentable: the raid's picture instead.
+local PICTURE_ONLY = {
+    [11502] = true,             -- Ragnaros
+    [32930] = true,             -- Kologarn
+    [33288] = true,             -- Yogg-Saron
+}
+
+-- In the model's place. nil or false takes it away.
+local function showPicture(raid)
+    local texture = raid and picture(raid)
+    if raid then
+        if not (texture and info.picture:SetTexture("Interface\\LFGFrame\\UI-LFG-BACKGROUND-" .. texture)) then
+            info.picture:SetTexture("Interface\\LFGFrame\\UI-LFG-BACKGROUND-QUESTPAPER")
+        end
+        info.picture:SetTexCoord(0.17, 0.46, 0.03, 0.56)
+    end
+    info.picture:SetShownCompat(raid and true or false)
+end
 
 -- The client only shows a creature whose record it has: the server is asked to send it, and the model
 -- tried until it's there. Until then the last boss's model would stay up, so that goes first; its file still
 -- has to be told from the new one, as the client may go on naming it.
-local function showModel(creature)
+local function showModel(creature, raid)
     local model = info.model
-    if model.creature == creature and not model.stale then return end
+    if PICTURE_ONLY[creature] then creature = 0 end
+    model.raid = raid
+    if model.creature == creature and not model.stale and (creature ~= 0 or model.pictured == raid) then return end
+    model.pictured = raid
     model.creature, model.stale = creature, nil
     model.tries, model.wait = 0, 0
     local last = model:GetModel()
     model.last = type(last) == "string" and last ~= "" and last or nil
     model:ClearModel()
+    showPicture(creature == 0 and raid)
     if creature == 0 then
         model.ticker:Hide()
         return
@@ -137,6 +159,9 @@ local function buildModel(parent)
     local back = parent:CreateTexture(nil, "BORDER")
     back:SetAllPoints(model)
     back:SetTexture(0, 0, 0, 0.35)
+    info.picture = parent:CreateTexture(nil, "ARTWORK")
+    info.picture:SetAllPoints(model)
+    info.picture:Hide()
     model:SetScript("OnHide", function(self) self.stale = true end)
     addon:WireModelView(model, { facing = 0.4, pivot = addon.ModelPivot.creature, panLimit = 8 })
 
@@ -150,6 +175,7 @@ local function buildModel(parent)
         -- The same file again: another boss with the same shape, or the old one. A few more tries settle it.
         if there and (file ~= model.last or model.tries >= 5) or model.tries >= 10 then
             self:Hide()
+            if not there then showPicture(model.raid) end
             return
         end
         model.tries, model.wait = model.tries + 1, 0.3
@@ -181,7 +207,7 @@ local function refreshBoss(raid, boss)
     info.first:SetText(boss.first > 0 and EP.Day(boss.first) or "-")
     info.kills:SetText(boss.kills)
     info.attempts:SetText(boss.attempts)
-    showModel(boss.creature)
+    showModel(boss.creature, raid)
 
     local loot = EP.Api().bossLoot[boss.key]
     if not loot and info.asked ~= boss.key then
