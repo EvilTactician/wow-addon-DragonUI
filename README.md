@@ -1,10 +1,10 @@
-# 🐉 DragonUI 3.2.41 for 3.3.5a
+# 🐉 DragonUI 3.2.48-alpha for 3.3.5a
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-3.2.41-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
+[![Version](https://img.shields.io/badge/Version-3.2.48--alpha-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **A modular, retail-inspired UI addon for World of Warcraft 3.3.5a (Wrath of the Lich King).**
@@ -166,7 +166,7 @@ WTF/Account/<YourAccount>/SavedVariables/DragonUI*
 - 🗑️ Loot triage (Options → Bags → Loot Triage), after the [Loot Triage](https://www.curseforge.com/wow/addons/loot-triage) idea: when the loot won't fit, the cheapest items in your bags (vendor price × stack, poor and common by default; consumables, crafting materials, profession tools, recipes, quest items and the Hearthstone never) get a numbered gold border, 1 = delete first, and loot worth more than the cheapest of them gets a gold coin. Alt + Right Click a bag item to star it so it is never suggested. Bag sort puts the suggestions last, the cheapest in the last slot. Works on Bagster and the stock bags; marks can also show when bags are nearly full, always, or never.
 - 🗺️ Custom Retail-style minimap (compatible with SexyMap).
 - 🪙 Server currencies: a server module can list currencies it keeps outside the bags (an account-wide balance, say) in the Currency tab and on the backpack, by whispering the player addon messages with the prefix `DUI_CURRENCY` (`S:<itemID>:<count>:<section>:<name>` sets one, `D:<itemID>` drops it; DragonUI asks with `HELLO` at login and after `/reload`). See `DragonUI/modules/servercurrency.lua`.
-- 🛡️ Retail-style guild window in place of the Social window's Guild tab: sortable roster with member details, message of the day, guild info and news, and, with [mod-guild-levels](https://github.com/buildthehomelab/wow-mod-guild-levels), the guild level, perks and news feed. Friends, Who, Chat and Raid get the retail window chrome.
+- 🛡️ Retail-style guild window in place of the Social window's Guild tab: sortable roster with member details, message of the day, guild info and news, and, with [mod-guild-levels](https://github.com/buildthehomelab/wow-mod-guild-levels), the guild level, perks and news feed. With [mod-playerbot-epgp](https://github.com/EvilTactician/mod-playerbot-epgp) and its addon it gains Raid Standings, Loot Log and Raid Progress tabs. Friends, Who, Chat and Raid get the retail window chrome.
 
 ### Utility And Quality Of Life
 
