@@ -66,7 +66,8 @@ end
 -- ---------------------------------------------------------------------------------------------
 
 -- A pane: key, label (text, or a function returning it), icon, build(pane) once, refresh(pane)
--- on every update, and shown(pane) each time it is selected.
+-- on every update, and shown(pane) each time it is selected. Optional: available(), false hides the
+-- tab; side(frame) once, for a pane with its own left column under the guild's name and rank.
 function GU.RegisterPane(info)
     panes[info.key] = info
     paneOrder[#paneOrder + 1] = info
@@ -355,6 +356,7 @@ local function buildCard(inset)
 
     local stats = GU.Heading(inset, L("Guild"))
     stats:SetPoint("TOPLEFT", inset, "TOPLEFT", 12, -186)
+    card.stats = stats
     card.members = cardLine(inset, stats, 10)
     card.online = cardLine(inset, card.members)
 
@@ -441,9 +443,20 @@ local function refreshCard()
     card.members:SetText(format(L("Members: |cffffffff%d|r"), GU.numMembers or 0))
     card.online:SetText(format(L("Online: |cff40ff40%d|r"), GU.numOnline or 0))
 
+    -- A pane with a left column of its own takes everything from the "Guild" heading down.
+    local active = GU.activePane and panes[GU.activePane]
+    local own = active ~= nil and active.sideFrame ~= nil
+    for _, info in ipairs(paneOrder) do
+        if info.sideFrame then info.sideFrame:SetShownCompat(info == active) end
+    end
+    for _, region in ipairs({ card.stats, card.stats.rule, card.members, card.online }) do
+        region:SetShownCompat(not own)
+    end
+
     local gl = GU.Levels()
-    local levels = gl ~= nil
-    card.levelText:SetShownCompat(levels)
+    local levels = gl ~= nil and not own
+    card.levelText:SetShownCompat(gl ~= nil)
+    if gl then card.levelText:SetText(format(L("Level %d Guild"), gl.level)) end
     for _, region in ipairs({ card.mineHeading, card.mineHeading.rule, card.week, card.total, card.cash,
                               card.cashWeek, card.cashTotal, card.weekHover, card.totalHover, card.cashHover }) do
         region:SetShownCompat(levels)
@@ -452,11 +465,10 @@ local function refreshCard()
     card.nextPerk = nextPerk or nil
     for _, region in ipairs({ card.nextHeading, card.nextHeading.rule, card.nextIcon, card.nextName, card.nextLevel,
                               card.nextHover }) do
-        region:SetShownCompat(nextPerk ~= nil)
+        region:SetShownCompat(card.nextPerk ~= nil)
     end
     if not levels then return end
 
-    card.levelText:SetText(format(L("Level %d Guild"), gl.level))
     -- GuildLevels sends no guild-wide weekly XP: the current members' weeks add up to it (XP from
     -- anyone who has left this week isn't in the roster any more).
     local guildWeek = 0
@@ -493,11 +505,6 @@ local function buildSideTab(index, info)
     tab:GetHighlightTexture():SetBlendMode("ADD")
     tab:SetCheckedTexture("Interface\\Buttons\\CheckButtonHilight")
     tab:GetCheckedTexture():SetBlendMode("ADD")
-    if index == 1 then
-        tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -48)
-    else
-        tab:SetPoint("TOP", tabs[index - 1], "BOTTOM", 0, -22)
-    end
     tab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(type(info.label) == "function" and info.label() or info.label)
@@ -509,7 +516,30 @@ local function buildSideTab(index, info)
         GU.SelectPane(info.key)
     end)
     tab.key = info.key
+    tab.info = info
     tabs[index] = tab
+end
+
+local function available(info)
+    return not info.available or info.available()
+end
+
+-- The tabs of the panes there are, one under the other.
+local function layoutSideTabs(inGuild)
+    local previous
+    for _, tab in ipairs(tabs) do
+        local shown = inGuild and available(tab.info)
+        tab:SetShownCompat(shown)
+        if shown then
+            tab:ClearAllPoints()
+            if previous then
+                tab:SetPoint("TOP", previous, "BOTTOM", 0, -22)
+            else
+                tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -48)
+            end
+            previous = tab
+        end
+    end
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -564,6 +594,14 @@ local function build()
         pane:Hide()
         info.frame = pane
         if info.build then info.build(pane) end
+        if info.side then
+            local side = CreateFrame("Frame", nil, left)
+            side:SetPoint("TOPLEFT", left, "TOPLEFT", 0, -186)
+            side:SetPoint("BOTTOMRIGHT", left, "BOTTOMRIGHT", 0, 0)
+            side:Hide()
+            info.sideFrame = side
+            info.side(side)
+        end
         buildSideTab(index, info)
     end
 
@@ -601,7 +639,9 @@ end
 
 function GU.SelectPane(key)
     if not frame or not panes[key] then return end
+    if not available(panes[key]) then key = paneOrder[1].key end
     GU.activePane = key
+    if card.name and IsInGuild() then refreshCard() end
     for _, info in ipairs(paneOrder) do
         info.frame:SetShownCompat(info.key == key and IsInGuild())
     end
@@ -625,12 +665,14 @@ function GU.Refresh()
     GU.emptyText:SetShownCompat(not inGuild)
     card.inset:SetShownCompat(inGuild)
     band.frame:SetShownCompat(inGuild)
-    for _, tab in ipairs(tabs) do
-        tab:SetShownCompat(inGuild)
-    end
+    layoutSideTabs(inGuild)
     if not inGuild then
         for _, info in ipairs(paneOrder) do info.frame:Hide() end
         return
+    end
+    -- The server module behind the open pane is gone.
+    if GU.activePane and panes[GU.activePane] and not available(panes[GU.activePane]) then
+        GU.SelectPane(paneOrder[1].key)
     end
 
     refreshTopBand()
