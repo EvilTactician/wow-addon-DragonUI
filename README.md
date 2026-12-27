@@ -1,10 +1,10 @@
-# 🐉 DragonUI 3.3.0 for 3.3.5a
+# 🐉 DragonUI 3.3.1 for 3.3.5a
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-3.3.0-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
+[![Version](https://img.shields.io/badge/Version-3.3.1-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **A modular, retail-inspired UI addon for World of Warcraft 3.3.5a (Wrath of the Lich King).**
@@ -55,6 +55,9 @@ It is developed and tested on an AzerothCore server with playerbots and individu
 - **Party buffs and debuffs**: an optional line of debuffs, then buffs, under each party
   frame, with durations. Debuffs you can dispel come first; buffs can be limited to the
   ones you cast or can cast, and yours get a gold border.
+- **Role icons in any party**: the Dungeon Finder's tank, healer and damage icons also show in
+  parties you form yourself, from each member's class and talents (playerbots included), and
+  follow a respec. Dungeon Finder roles come first. Unit Frames > Party turns it off.
 - **Loot rolls**: the time left shows on the timer bar, and a tracker beside the roll windows lists who chose Need, Greed,
   Disenchant or Pass on each roll, who is still choosing, and the winner. Pass is a
   full-size button like the other three.

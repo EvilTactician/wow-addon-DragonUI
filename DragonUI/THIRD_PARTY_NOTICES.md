@@ -90,6 +90,19 @@ redistribute or modify it only under the GPL. DragonUI's own code remains availa
 License, which is compatible with the GPL. If you redistribute DragonUI with this library included,
 you must also meet the GPL's conditions for the library.
 
+## GPL-3.0 and LGPL-2.1: LibGroupTalents-1.0 and LibTalentQuery-1.0
+
+`DragonUI/libs/LibGroupTalents-1.0/LibGroupTalents-1.0.lua` (revision 65) is by Zek, licensed under the
+GNU General Public License, version 3: [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt).
+`DragonUI/libs/LibGroupTalents-1.0/LibTalentQuery-1.0.lua` (revision 84) is by Rich Martel, licensed
+under the GNU Lesser General Public License, version 2.1:
+[LICENSES/LGPL-2.1.txt](LICENSES/LGPL-2.1.txt).
+
+Both are the copies shipped with [NeticSoul's Skada](https://github.com/NeticSoul/Skada-WotLK-Netic),
+whose LibGroupTalents-1.0 carries a UNIT_AURA fix by NeticSoul, noted in the file. DragonUI has not
+changed them. They stay under their own licenses: DragonUI's MIT License does not apply to them, and
+if you redistribute DragonUI with them included, you must also meet those licenses' conditions.
+
 ## LibHealComm-4.0
 
 `DragonUI/libs/LibHealComm-4.0/` (revision 66) is © its authors (Shadowed; maintained on WowAce by

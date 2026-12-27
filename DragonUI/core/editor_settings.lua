@@ -1094,6 +1094,7 @@ E.Register("party", { settings = Join({
     Section(T("Appearance"), true),
     Check(T("Class Color Health"), "unitframe.party.classcolor", R.partyText),
     Drop(T("PvP Icon Style"), "unitframe.party.pvp_icon_style", PVP_STYLES, R.partyText),
+    Check(T("Role Icons in Any Party"), "unitframe.party.role_icons", R.partyText),
     PortraitRows("party", R.partyText),
     Section(T("Text Display"), true, nil, PreviewTexts("party")),
     TextRows("party", R.partyText),

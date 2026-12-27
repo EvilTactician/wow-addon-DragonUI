@@ -899,6 +899,13 @@ local function BuildPartySection(scroll)
     })
 
     C:AddToggle(s, {
+        label = LO["Role Icons in Any Party"],
+        desc = LO["Shows the tank, healer and damage icons in every party, not just Dungeon Finder groups. Roles come from each member's class and talents, so an icon may only appear once they have been near you."],
+        dbPath = "unitframe.party.role_icons",
+        callback = refreshParty,
+    })
+
+    C:AddToggle(s, {
         label = LO["Pets Beside Frames"],
         desc = LO["In vertical mode, members' pets sit to the right of their frame instead of in the gap below it. To hide party pets altogether, untick Party Members' Pets in Blizzard's Interface options, under Unit Frames."],
         dbPath = "unitframe.party.pets_beside",
