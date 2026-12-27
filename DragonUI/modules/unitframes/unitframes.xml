@@ -15,6 +15,9 @@
     <!-- Shared factory for target-style frames (Target/Focus) -->
     <Script file="target_style.lua"/>
         
+    <!-- Roles for the player and party frames' role icons -->
+    <Script file="party_roles.lua"/>
+
     <!-- Individual frame modules -->
     <Script file="player.lua"/>
     <Script file="target.lua"/>

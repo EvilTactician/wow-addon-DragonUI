@@ -903,6 +903,7 @@ local defaults = {
                 x = 10,
                 y = -200,
                 buff_tooltip = "always", -- "always" | "combat" (hidden in combat) | "never": Blizzard's buff box on hover
+                role_icons = true, -- role icons in any party, not just the Dungeon Finder's
                 pets_beside = true, -- vertical layout: members' pets beside their frame, not in the gap below
                 auras_debuffs = false, -- row of debuffs under each frame (replaces Blizzard's four beside it)
                 auras_debuffs_filter = "all", -- "all" (ones you can dispel first) | "dispellable"

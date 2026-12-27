@@ -970,8 +970,7 @@ local function UpdatePlayerRoleIcon()
     end
 
     local iconTexture = dragonFrame.PlayerRoleIcon
-    local isTank, isHealer, isDamage = UnitGroupRolesAssigned("player")
-    local role = (isTank and "TANK") or (isHealer and "HEALER") or (isDamage and "DAMAGER")
+    local role = UF.PartyRoles.Get("player")
     local shown = role and not IsInVehicle()
 
     if shown then
@@ -3404,6 +3403,7 @@ local function SetupPlayerEvents()
 
     local f = CreateFrame("Frame")
     Module.eventsFrame = f
+    UF.PartyRoles.AddPainter(UpdatePlayerRoleIcon)
 
     -- Event handlers
     local handlers = {

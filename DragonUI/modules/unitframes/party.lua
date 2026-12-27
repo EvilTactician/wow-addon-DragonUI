@@ -629,16 +629,19 @@ local function PlacePartyIcon(icon, frame, spot)
     icon:SetPoint("TOPLEFT", frame, "TOPLEFT", spot.x, spot.y)
 end
 
--- Blizzard's PartyMemberFrame_UpdateAssignedRoles sets PORTRAITROLES texcoords; this puts our sheet back after it.
+-- Blizzard's PartyMemberFrame_UpdateAssignedRoles sets PORTRAITROLES texcoords and knows only the Dungeon Finder's
+-- roles; this puts our sheet back after it and shows the role in any party (party_roles.lua).
 local function ApplyPartyRole(frame)
     local icon = frame and _G[frame:GetName() .. 'RoleIcon']
     if not icon then return end
-    local isTank, isHealer, isDamage = UnitGroupRolesAssigned("party" .. frame:GetID())
-    local role = (isTank and "TANK") or (isHealer and "HEALER") or (isDamage and "DAMAGER")
+    local role = UF.PartyRoles.Get("party" .. frame:GetID())
     PlacePartyIcon(icon, frame, UF.PARTY_ICONS.role)
     if role then
         icon:SetTexture(UF.STATUS_ICONS.file)
         icon:SetTexCoord(unpack(UF.STATUS_ICONS.roles[UF.GetStatusIconStyle()][role]))
+        icon:Show()
+    else
+        icon:Hide()
     end
 end
 
@@ -2052,6 +2055,9 @@ local function SetupPartyHooks()
             ApplyPartyRole(frame)
         end
     end)
+    UF.PartyRoles.AddPainter(function()
+        for i = 1, MAX_PARTY_MEMBERS do ApplyPartyRole(_G["PartyMemberFrame" .. i]) end
+    end)
 
     hooksecurefunc("PartyMemberFrame_UpdatePvPStatus", function(frame)
         if frame then
@@ -2196,6 +2202,7 @@ function addon:RefreshPartyFrames()
     if PartyFrames and PartyFrames.UpdateSettings then
         PartyFrames:UpdateSettings()
     end
+    UF.PartyRoles.Refresh()
 end
 
 -- StylePartyFrames bails out while the editor is open, so scale and layout are re-applied here.
