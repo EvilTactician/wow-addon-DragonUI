@@ -1,10 +1,10 @@
-# 🐉 DragonUI 3.2.49-alpha for 3.3.5a
+# 🐉 DragonUI 3.2.50-alpha for 3.3.5a
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-3.2.49--alpha-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
+[![Version](https://img.shields.io/badge/Version-3.2.50--alpha-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **A modular, retail-inspired UI addon for World of Warcraft 3.3.5a (Wrath of the Lich King).**
@@ -55,7 +55,7 @@ It is developed and tested on an AzerothCore server with playerbots and individu
 - **Party buffs and debuffs**: an optional line of debuffs, then buffs, under each party
   frame, with durations. Debuffs you can dispel come first; buffs can be limited to the
   ones you cast or can cast, and yours get a gold border.
-- **Loot rolls**: a tracker beside the roll windows lists who chose Need, Greed,
+- **Loot rolls**: the time left shows on the timer bar, and a tracker beside the roll windows lists who chose Need, Greed,
   Disenchant or Pass on each roll, who is still choosing, and the winner. Pass is a
   full-size button like the other three.
 - **Party pets beside their owners**: in the vertical layout, members' pets sit to the

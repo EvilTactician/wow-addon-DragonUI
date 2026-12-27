@@ -181,6 +181,32 @@ local function SaveAnchorPosition(f)
 end
 
 -- =============================================================================
+-- TIME LEFT
+-- =============================================================================
+
+--- "1:42" at the right end of each roll's timer bar, from the time that moves the bar.
+local function AddTimeLeft()
+    for i = 1, NUM_GROUP_LOOT_FRAMES or 4 do
+        local frame, timer = _G["GroupLootFrame" .. i], _G["GroupLootFrame" .. i .. "Timer"]
+        if frame and timer and not timer.DragonUI_TimeLeft then
+            local text = timer:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+            text:SetPoint("RIGHT", timer, "RIGHT", -2, 0)
+            timer.DragonUI_TimeLeft = text
+            local shown
+            timer:HookScript("OnUpdate", function(self)
+                local left = frame.rollID and GetLootRollTimeLeft(frame.rollID) or 0
+                local _, most = self:GetMinMaxValues()
+                -- The game returns nonsense once a roll is over.
+                local seconds = left > 0 and left <= most and math.ceil(left / 1000) or 0
+                if seconds == shown then return end
+                shown = seconds
+                text:SetText(seconds > 0 and string.format("%d:%02d", math.floor(seconds / 60), seconds % 60) or "")
+            end)
+        end
+    end
+end
+
+-- =============================================================================
 -- INITIALIZATION
 -- =============================================================================
 function LootRollModule:Initialize()
@@ -216,6 +242,7 @@ function LootRollModule:Initialize()
     UpdateAnchorPosition()
     InstallHooks()
     AttachContainer()
+    AddTimeLeft()
 
     -- Register with Editor Mode
     if addon.RegisterEditableFrame then
