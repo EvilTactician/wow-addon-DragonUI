@@ -975,7 +975,8 @@ local function buildGameMenu()
 end
 
 -- ============================================================================
--- OPTIONS (Interface, Video, Sound & Voice: 648x520 dialog boxes; the bronze window takes the rect)
+-- OPTIONS (Interface, Video, Sound & Voice: 648x520 dialog boxes; the bronze window takes the rect;
+-- Interface is enlarged)
 -- ============================================================================
 
 -- The category list hangs 22,-40 with the settings pane 16 right of it; both keep their stock rects
@@ -986,6 +987,39 @@ local OPTIONS_TAB_ROOM = 22
 local OPTIONS_TAB_X, OPTIONS_TAB_Y = 6, -2
 -- The list's 24 gutter (the rows narrow by it while the bar shows) holds the minimal bar.
 local OPTIONS_LIST_BAR_X = -4
+
+-- Stock, an addon's page under Interface > AddOns gets 413x428, and many are written for more: later
+-- clients' window is 858x660, the size !!!ClassicAPI gives this one too. Only ever enlarged, so the
+-- two agree. The settings pane takes its height from the category lists, whose own is fixed.
+local INTERFACE_W, INTERFACE_H, INTERFACE_LIST_H = 858, 660, 569
+local INTERFACE_LIST_TOP = 8 -- the first row's offset (OptionsList_OnLoad)
+
+local interfaceEnlarged = false
+local function enlargeInterfaceOptions()
+    local window = _G.InterfaceOptionsFrame
+    if interfaceEnlarged or not window then return end
+    interfaceEnlarged = true
+
+    window:SetWidth(math.max(window:GetWidth(), INTERFACE_W))
+    window:SetHeight(math.max(window:GetHeight(), INTERFACE_H))
+    for _, list in ipairs({ _G.InterfaceOptionsFrameCategories, _G.InterfaceOptionsFrameAddOns }) do
+        list:SetHeight(math.max(list:GetHeight(), INTERFACE_LIST_H))
+    end
+
+    -- The rows were made at load for the stock height. Blizzard's own list fits in those and stays
+    -- untouched; the AddOns list gets rows for the new room.
+    local addons = _G.InterfaceOptionsFrameAddOns
+    local rows = addons and addons.buttons
+    if not (rows and rows[1] and addons.buttonHeight) then return end
+    for i = #rows + 1, math.floor((addons:GetHeight() - INTERFACE_LIST_TOP) / addons.buttonHeight) do
+        local row = CreateFrame("Button", addons:GetName() .. "Button" .. i, addons, "InterfaceOptionsListButtonTemplate")
+        row:SetPoint("TOPLEFT", rows[i - 1], "BOTTOMLEFT")
+        row:SetWidth(rows[1]:GetWidth()) -- narrower while the scroll bar shows
+        row:Hide()
+        rows[i] = row
+    end
+    if window:IsShown() then _G.InterfaceAddOnsList_Update() end
+end
 
 local function dressOptionsList(list)
     hideArtByFile(list, { "ui%-tooltip%-border", "ui%-optionsframe%-spacer" })
@@ -1516,6 +1550,7 @@ end
 -- that once, so the first open stayed stock.
 local function hookWindows()
     hookPopupShow()
+    enlargeInterfaceOptions()
     for _, entry in ipairs(BUILDERS) do
         local window = _G[entry.frame]
         if window and not window._duiStockShowHooked then
