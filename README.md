@@ -1,10 +1,10 @@
-# 🐉 DragonUI 3.3.5 for 3.3.5a
+# 🐉 DragonUI 3.3.6 for 3.3.5a
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-3.3.5-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
+[![Version](https://img.shields.io/badge/Version-3.3.6-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **A modular, retail-inspired UI addon for World of Warcraft 3.3.5a (Wrath of the Lich King).**
@@ -59,7 +59,8 @@ It is developed and tested on an AzerothCore server with playerbots and individu
   parties you form yourself, from each member's class and talents (playerbots included), and
   follow a respec. Dungeon Finder roles come first. Unit Frames > Party turns it off.
 - **Loot rolls**: the time left shows on the timer bar, and a tracker beside the roll windows lists who chose Need, Greed,
-  Disenchant or Pass on each roll, who is still choosing, and the winner. Pass is a
+  Disenchant or Pass on each roll, who is still choosing, and the winner. The game has
+  four roll windows: a roll beyond those can be chosen in the list, and gets a window once one is free. Pass is a
   full-size button like the other three.
 - **Party pets beside their owners**: in the vertical layout, members' pets sit to the
   right of their frame instead of in the gap below it.
