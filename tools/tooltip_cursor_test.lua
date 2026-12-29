@@ -47,12 +47,17 @@ function GameTooltip_SetDefaultAnchor(tooltip, parent) tooltip:SetOwner(parent, 
 local config = { anchor_cursor = true, anchor_cursor_x = 20, anchor_cursor_y = 20 }
 local addon = { L = setmetatable({}, { __index = function(_, k) return k end }) }
 function addon:GetModuleConfig() return config end
-function addon:IsModuleEnabled() return false end
+-- Off while the file loads (that would style the whole tooltip), then on: a module that's off leaves tips alone.
+local enabled = false
+function addon:IsModuleEnabled() return enabled end
 assert(loadfile('DragonUI/modules/tooltip.lua'))('DragonUI', addon)
 for _, f in ipairs(frames) do
     if f.scripts.OnEvent then f.scripts.OnEvent(f, 'ADDON_LOADED', 'DragonUI') end
 end
 assert(tt.hooks.OnUpdate, 'Cursor follow hook not installed')
+GameTooltip_SetDefaultAnchor(tt, UIParent)
+assert(tt.anchor == 'ANCHOR_NONE' and not tt.point, 'A module that is off leaves the tip where the game puts it')
+enabled = true
 
 -- A world unit under the cursor: the tip follows the cursor with the offsets.
 mouseover = true
