@@ -88,9 +88,11 @@ local function OwnRole(unit, guid)
 end
 
 -- guid -> { given = the Dungeon Finder's role, own = their own role when it was given }; saved per character,
--- so a respec before a reload still counts after it.
+-- so a respec before a reload still counts after it. nil until the saved settings are in: after a /reload in a
+-- party the frames are already styled before that, and painted again once they are.
 local function Assigned()
-    local char = addon.db.char
+    local char = addon.db and addon.db.char
+    if not char then return nil end
     char.party_roles = char.party_roles or {}
     return char.party_roles
 end
@@ -104,6 +106,7 @@ function PR.Get(unit)
     local guid = UnitGUID(unit)
     if not guid then return given end
     local own, assigned = OwnRole(unit, guid), Assigned()
+    if not assigned then return given or own end
     if not given then
         assigned[guid] = nil
         return own
@@ -118,6 +121,27 @@ function PR.Get(unit)
     end
     record.own = record.own or own
     return own and own ~= record.own and own or given
+end
+
+-- ============================================================================
+-- FOR OTHER ADDONS (DragonUI.API, see modules/talents/api.lua)
+-- ============================================================================
+
+addon.API = addon.API or {}
+
+-- "TANK", "HEALER", "DAMAGER" or nil for "player" and "party1-4": what the party frames show.
+function addon.API.GetPartyRole(unit)
+    return PR.Get(unit)
+end
+
+-- Dresses a texture as a role's icon, in the art the party frames use. True when it's done.
+function addon.API.SetRoleIcon(texture, role)
+    local icons = UF.STATUS_ICONS and UF.STATUS_ICONS.roles[UF.GetStatusIconStyle()]
+    local coords = icons and icons[role]
+    if not coords then return false end
+    texture:SetTexture(UF.STATUS_ICONS.file)
+    texture:SetTexCoord(unpack(coords))
+    return true
 end
 
 -- ============================================================================
