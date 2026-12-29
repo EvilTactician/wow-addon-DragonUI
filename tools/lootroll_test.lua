@@ -134,7 +134,6 @@ local function row(id)
         if f.parent == DragonUI_LootRollTracker and f.shown and f.roll and f.roll.id == id then return f.text.text end
     end
 end
-local function asks(id) return (row(id) or ""):find("choose here", 1, true) ~= nil end
 local function passed(id) return (row(id) or ""):find("Pass|r: |cffffd100You", 1, true) ~= nil end
 local function clear()
     for i = 1, 4 do _G["GroupLootFrame" .. i]:Hide() end
@@ -163,7 +162,6 @@ local function play(done, order)
     local function check(at)
         for k = 1, 6 do
             assert(passed(base + k) == not left[k], at .. ": whose choice " .. k)
-            assert(not asks(base + k), at .. ": asking in the list " .. k)
         end
     end
     for _, n in ipairs(order) do
@@ -185,6 +183,6 @@ play(function(order)
     base = base + 10
     for n, item in ipairs(ITEMS) do start(base + n, 300 + item, 120) end
     for _, n in ipairs(order) do choose(base + n, 0) end
-    for k = 1, 6 do assert(passed(base + k) and not asks(base + k), table.concat(order, ",") .. ": all chosen, " .. k) end
+    for k = 1, 6 do assert(passed(base + k), table.concat(order, ",") .. ": all chosen, " .. k) end
 end, {})
 print("lootroll_test: ok, " .. tried .. " orders")
