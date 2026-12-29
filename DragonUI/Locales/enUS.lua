@@ -1465,7 +1465,6 @@ L["You"] = true
 L["Waiting"] = true
 L["Everyone passed"] = true
 L["Won by %s"] = true
-L["No roll window: choose here (%ds)"] = true
 
 -- Playerbot heals
 L["Server module:"] = true

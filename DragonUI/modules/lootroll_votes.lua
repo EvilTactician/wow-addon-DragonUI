@@ -8,16 +8,14 @@ local L = addon.L
 -- Who chose what on each group loot roll, listed beside the roll windows and kept after your
 -- own window closes (Blizzard hides it as soon as you choose), until the winner is known.
 -- The 3.3.5 client reports other players' choices only as loot chat lines, so those are read
--- with Blizzard's own (localized) message formats. Rolling stays Blizzard's: the only
--- RollOnLoot calls here are on rolls Blizzard never gave a window (it has four), and a
--- bind-on-pickup item still asks for Blizzard's confirmation.
+-- with Blizzard's own (localized) message formats. Rolling itself is Blizzard's:
+-- it shows four rolls at a time and only announces the next once one closes.
 -- =============================================================================
 
 local NEED, GREED, DISENCHANT, PASS = 1, 2, 3, 0
 local ROW_WIDTH = 250
 local ICON_SIZE = 26
 local TEXT_INDENT = ICON_SIZE + 10
-local BUTTON_SIZE = 22
 local KEEP_FINISHED = 10      -- seconds a decided roll stays listed
 local STALE_AFTER = 30        -- seconds past its timer a roll is dropped if no result arrived
 local TICK = 0.5
@@ -166,25 +164,31 @@ end
 local rolls = {}   -- oldest first
 local Render       -- forward
 
+-- With two of the same item the chat lines don't say which roll they are about. Your own choice, and any
+-- result, can only be about one that is closed for you (the game says which), so those come first.
 local function FindRoll(key, wantVoter, name)
+    local closedFirst = wantVoter ~= "new" or name == UnitName("player")
+    local open
     for _, roll in ipairs(rolls) do
         if roll.key == key and not roll.finished then
             local vote = roll.votes[name]
-            if wantVoter == "new" and not vote then return roll end
-            if wantVoter == "unrolled" and vote and not vote.roll then return roll end
-            if wantVoter == nil then return roll end
+            if wantVoter == nil or (wantVoter == "new" and not vote)
+                or (wantVoter == "unrolled" and vote and not vote.roll) then
+                if roll.closed or not closedFirst then return roll end
+                open = open or roll
+            end
         end
     end
+    return open
 end
 
 local function OnStart(rollID, rollTime)
-    local texture, name, count, quality, bindOnPickUp, canNeed, canGreed, canDisenchant = GetLootRollItemInfo(rollID)
+    local texture, name, count, quality = GetLootRollItemInfo(rollID)
     if not name then return end
     local link = GetLootRollItemLink(rollID)
     rolls[#rolls + 1] = {
         id = rollID, link = link, key = ItemKey(link), name = name, texture = texture,
-        count = count, quality = quality or 1, bindOnPickUp = bindOnPickUp,
-        canRoll = { [NEED] = canNeed, [GREED] = canGreed, [DISENCHANT] = canDisenchant, [PASS] = true },
+        count = count, quality = quality or 1,
         started = GetTime(), duration = (tonumber(rollTime) or 60000) / 1000,
         votes = {}, order = {},
     }
@@ -219,16 +223,6 @@ local function OnLootMessage(msg)
         end
     end
     return true
-end
-
-local function HasBlizzardWindow(rollID)
-    for i = 1, NUM_GROUP_LOOT_FRAMES or 4 do
-        local frame = _G["GroupLootFrame" .. i]
-        if frame and frame:IsShown() and frame.rollID == rollID then
-            return true
-        end
-    end
-    return false
 end
 
 -- =============================================================================
@@ -281,38 +275,6 @@ local tracker
 local rows = {}
 local scratch = {}
 
-local function CreateRollButton(row, choice)
-    local button = CreateFrame("Button", nil, row)
-    button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-    if choice == PASS then
-        button:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
-        button:SetPushedTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
-        button:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight", "ADD")
-    else
-        local art = CHOICE_ICON[choice]
-        button:SetNormalTexture(art)
-        button:SetPushedTexture((art:gsub("%-Up$", "-Down")))
-        button:SetHighlightTexture((art:gsub("%-Up$", "-Highlight")), "ADD")
-    end
-    button.choice = choice
-    button:SetScript("OnClick", function(self)
-        local roll = self:GetParent().roll
-        if roll and not roll.finished then
-            RollOnLoot(roll.id, self.choice)
-        end
-    end)
-    button:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        local roll, epgp = self:GetParent().roll, _G.PlayerbotEPGP
-        -- On an EPGP roll the choices mean something else.
-        if roll and type(epgp) == "table" and epgp.RollTooltip and epgp.RollTooltip(roll.id, self.choice) then return end
-        GameTooltip:SetText(ChoiceLabel(self.choice))
-        GameTooltip:Show()
-    end)
-    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    return button
-end
-
 local function RowOnEnter(self)
     local roll = self.roll
     if not roll then return end
@@ -361,11 +323,6 @@ local function CreateRow()
     row.text:SetWidth(ROW_WIDTH - TEXT_INDENT - 6)
     row.text:SetJustifyH("LEFT")
     row.text:SetSpacing(2)
-
-    row.buttons = {}
-    for i, choice in ipairs({ NEED, GREED, DISENCHANT, PASS }) do
-        row.buttons[i] = CreateRollButton(row, choice)
-    end
     return row
 end
 
@@ -408,16 +365,16 @@ local function WaitingLine(roll)
     return label .. table.concat(scratch, ", ")
 end
 
-local function NeedsButtons(roll, now)
-    return not roll.finished and not roll.votes[UnitName("player")]
-        and now < roll.started + roll.duration and not HasBlizzardWindow(roll.id)
-end
-
 local lines = {}
 
-local function FillRow(row, roll, now)
+local function FillRow(row, roll)
     row.roll = roll
     row.icon:SetTexture(roll.texture)
+    -- Journal: Gear Guide's upgrade arrow, which it keeps current by itself.
+    local gearGuide = _G.JournalGearGuide
+    if type(gearGuide) == "table" and type(gearGuide.IconArrow) == "function" then
+        gearGuide.IconArrow(row, row.icon, roll.link)
+    end
     local r, g, b = GetItemQualityColor(roll.quality)
     row.title:SetText(roll.name .. ((roll.count or 1) > 1 and (" x" .. roll.count) or ""))
     row.title:SetTextColor(r, g, b)
@@ -443,27 +400,9 @@ local function FillRow(row, roll, now)
         local waiting = WaitingLine(roll)
         if waiting then lines[#lines + 1] = waiting end
     end
-
-    local buttons = NeedsButtons(roll, now)
-    if buttons then
-        local left = math.max(0, math.floor(roll.started + roll.duration - now))
-        lines[#lines + 1] = "|cffff4040" .. string.format(L["No roll window: choose here (%ds)"] or "No roll window: choose here (%ds)", left) .. "|r"
-    end
     row.text:SetText(table.concat(lines, "\n"))
 
     local height = 6 + row.title:GetStringHeight() + 3 + row.text:GetStringHeight() + 6
-    local x = TEXT_INDENT
-    for _, button in ipairs(row.buttons) do
-        if buttons and roll.canRoll[button.choice] then
-            button:ClearAllPoints()
-            button:SetPoint("TOPLEFT", row.text, "BOTTOMLEFT", x - TEXT_INDENT, -3)
-            button:Show()
-            x = x + BUTTON_SIZE + 4
-        else
-            button:Hide()
-        end
-    end
-    if buttons then height = height + BUTTON_SIZE + 3 end
     row:SetHeight(math.max(ICON_SIZE + 12, height))
 end
 
@@ -478,10 +417,10 @@ local function Prune(now)
 end
 
 -- mod-playerbot-epgp's addon lists the bids on a raid's epics itself, in the same place: those rolls are
--- left to it, unless the roll still needs our buttons, and our list stands on top of its own.
-local function ListedByEPGP(roll, now)
+-- left to it, and our list stands on top of its own.
+local function ListedByEPGP(roll)
     local epgp = _G.PlayerbotEPGP
-    if type(epgp) ~= "table" or not epgp.IsRolling or NeedsButtons(roll, now) then return false end
+    if type(epgp) ~= "table" or not epgp.IsRolling then return false end
     local item = roll.link and tonumber(roll.link:match("item:(%d+)"))
     return item ~= nil and epgp.IsRolling(item)
 end
@@ -511,11 +450,11 @@ Render = function()
     local previous
     local count = 0
     for _, roll in ipairs(rolls) do
-        if not ListedByEPGP(roll, now) then
+        if not ListedByEPGP(roll) then
             count = count + 1
             local row = rows[count] or CreateRow()
             rows[count] = row
-            FillRow(row, roll, now)
+            FillRow(row, roll)
             row:ClearAllPoints()
             if previous then
                 row:SetPoint("BOTTOMLEFT", previous, "TOPLEFT", 0, 4)
@@ -543,7 +482,7 @@ tracker:SetFrameStrata("DIALOG")
 tracker:SetSize(ROW_WIDTH, 1)
 tracker:Hide()
 
--- Only runs while rolls are listed: timers on window-less rolls, and dropping finished ones.
+-- Only runs while rolls are listed: drops the finished ones.
 local sinceTick = 0
 tracker:SetScript("OnUpdate", function(_, elapsed)
     sinceTick = sinceTick + elapsed
@@ -563,6 +502,11 @@ tracker:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
     if event == "START_LOOT_ROLL" then
         OnStart(arg1, arg2)
+    elseif event == "CANCEL_LOOT_ROLL" then
+        -- You chose, or it's over: the same event closes the roll's window.
+        for _, roll in ipairs(rolls) do
+            if roll.id == arg1 then roll.closed = true end
+        end
     elseif event == "CHAT_MSG_LOOT" then
         if not OnLootMessage(arg1) then return end
     end

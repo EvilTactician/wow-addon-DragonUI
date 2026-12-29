@@ -66,7 +66,7 @@ L["Book (non-kill objectives)"] = true
 L["Shown on creatures a quest needs something done to rather than killed, such as taming, freeing or speaking to them (English clients)."] = true
 L["Show Playerbot Heals"] = true
 L["Include playerbots' incoming heals in heal prediction, on unit frames and on the target nameplate. Needs the server module mod-playerbot-heal-tracker; on other servers it does nothing."] = true
-L["List each roll beside the roll windows: who chose Need, Greed, Disenchant or Pass, who is still choosing, and the winner. Rolls that get no Blizzard window (more than four at once) get buttons here. Hover a roll for every choice and roll number."] = true
+L["List each roll beside the roll windows: who chose Need, Greed, Disenchant or Pass, who is still choosing, and the winner. Hover a roll for every choice and roll number."] = true
 L["Automatically select greed or disenchant (when available) on green quality items. This will only work if you are the max level."] = true
 
 -- Settings window
