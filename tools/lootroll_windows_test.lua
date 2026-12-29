@@ -67,6 +67,8 @@ for i = 1, 4 do
     local f = widget("GroupLootFrame" .. i)
     f.shown = false
     f:SetScript("OnShow", function(self) if not GetLootRollItemInfo(self.rollID) then self:Hide() end end)
+    f:RegisterEvent("CANCEL_LOOT_ROLL")
+    f:SetScript("OnEvent", function(self, _, id) if id == self.rollID then self:Hide() end end)
     widget("GroupLootFrame" .. i .. "Timer")
     for _, b in ipairs({ "RollButton", "GreedButton", "DisenchantButton", "PassButton" }) do widget("GroupLootFrame" .. i .. b) end
 end
@@ -92,15 +94,14 @@ local function window(id)
         if f:IsShown() and f.rollID == id then return i end
     end
 end
--- You choose in a roll window: it closes, and the chat line follows.
+-- You choose: the game closes the roll, and the chat line follows.
 local function choose(id, choice, silent)
     RollOnLoot(id, choice)
-    local at = window(id)
-    if at then _G["GroupLootFrame" .. at]:Hide() end
+    fire("CANCEL_LOOT_ROLL", id)
     if not silent then fire("CHAT_MSG_LOOT", "You passed on: " .. link(live[id])) end
 end
 
-LOOT_ROLL_PASSED_SELF = "You passed on: %s"
+LOOT_ROLL_PASSED_SELF, LOOT_ROLL_ALL_PASSED = "You passed on: %s", "Everyone passed on: %s"
 YOU, NEED, GREED, PASS, ROLL_DISENCHANT = "You", "Need", "Greed", "Pass", "Disenchant"
 function UnitName() return "Me" end
 function UnitClass() return "Rogue", "ROGUE" end
@@ -186,10 +187,64 @@ pass(2)
 assert(not window(15), "off")
 profile.lootroll.voteTracker = nil
 
-if EPGP_DIR then
+-- Two of the same item: your choice counts for the roll you made it on, whichever closes first.
+local function clear()
     for id in pairs(live) do live[id] = nil end
     for i = 1, 4 do _G["GroupLootFrame" .. i]:Hide() end
     pass(200)
+end
+local function row(id)
+    for _, f in ipairs(frames) do
+        if f.parent == DragonUI_LootRollTracker and f.shown and f.roll and f.roll.id == id then return f.text.text end
+    end
+end
+local function asks(id) return (row(id) or ""):find("choose here", 1, true) ~= nil end
+local function passed(id) return (row(id) or ""):find("Pass|r: |cffffd100You", 1, true) ~= nil end
+clear()
+for n, item in ipairs({ 1, 2, 3, 2, 5, 2 }) do start(30 + n, 300 + item, 120) end
+assert(asks(35) and asks(36) and not asks(34), "the two without a window ask in the list at once")
+choose(34, 0)
+assert(passed(34) and not passed(32) and not asks(34), "the newer of the pair in a window")
+pass(1.5)
+assert(window(35) and not asks(35), "a roll given a window no longer asks in the list")
+choose(36, 0)
+assert(passed(36) and not passed(32) and not asks(36), "one of them from the list")
+fire("CHAT_MSG_LOOT", "Everyone passed on: " .. link(302))
+assert(row(34):find("Everyone passed", 1, true) and not row(32):find("Everyone passed", 1, true), "a result is for the one you're done with")
+choose(32, 0)
+assert(passed(32), "and the last one")
+pass(5)
+for id = 31, 36 do assert(not asks(id), "nothing left asking: " .. id) end
+-- Every order of closing six rolls, three of them the same item.
+local function orders(list, at, done)
+    if at > #list then return done(list) end
+    for i = at, #list do
+        list[at], list[i] = list[i], list[at]
+        orders(list, at + 1, done)
+        list[at], list[i] = list[i], list[at]
+    end
+end
+local base, tried = 100, 0
+orders({ 1, 2, 3, 4, 5, 6 }, 1, function(order)
+    clear()
+    base, tried = base + 10, tried + 1
+    for n, item in ipairs({ 1, 2, 3, 2, 5, 2 }) do start(base + n, 300 + item, 120) end
+    local left = { true, true, true, true, true, true }
+    for step, n in ipairs(order) do
+        choose(base + n, 0)
+        left[n] = nil
+        if step % 2 == 0 then pass(1.5) end
+        for k = 1, 6 do
+            local id = base + k
+            assert(passed(id) == not left[k], table.concat(order, ",") .. ": whose choice " .. k)
+            assert(asks(id) == (left[k] and not window(id) or false), table.concat(order, ",") .. ": asking " .. k)
+        end
+    end
+end)
+assert(tried == 720)
+
+if EPGP_DIR then
+    clear()
     local E = PlayerbotEPGP.handlers
     for id = 21, 26 do
         start(id, 200 + id, 180)

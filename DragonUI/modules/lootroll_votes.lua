@@ -167,15 +167,22 @@ end
 local rolls = {}   -- oldest first
 local Render       -- forward
 
+-- With two of the same item the chat lines don't say which roll they are about. Your own choice, and any
+-- result, can only be about one that is closed for you (the game says which), so those come first.
 local function FindRoll(key, wantVoter, name)
+    local closedFirst = wantVoter ~= "new" or name == UnitName("player")
+    local open
     for _, roll in ipairs(rolls) do
         if roll.key == key and not roll.finished then
             local vote = roll.votes[name]
-            if wantVoter == "new" and not vote then return roll end
-            if wantVoter == "unrolled" and vote and not vote.roll then return roll end
-            if wantVoter == nil then return roll end
+            if wantVoter == nil or (wantVoter == "new" and not vote)
+                or (wantVoter == "unrolled" and vote and not vote.roll) then
+                if roll.closed or not closedFirst then return roll end
+                open = open or roll
+            end
         end
     end
+    return open
 end
 
 local function OnStart(rollID, rollTime)
@@ -410,7 +417,8 @@ local function WaitingLine(roll)
 end
 
 local function NeedsButtons(roll, now)
-    return not roll.finished and not roll.votes[UnitName("player")]
+    local vote = roll.votes[UnitName("player")]
+    return not roll.finished and not roll.closed and not (vote and vote.auto)
         and now < roll.started + roll.duration and not HasBlizzardWindow(roll.id)
 end
 
@@ -569,6 +577,11 @@ tracker:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
     if event == "START_LOOT_ROLL" then
         OnStart(arg1, arg2)
+    elseif event == "CANCEL_LOOT_ROLL" then
+        -- You chose, or it's over: the same event closes the roll's window.
+        for _, roll in ipairs(rolls) do
+            if roll.id == arg1 then roll.closed = true end
+        end
     elseif event == "CHAT_MSG_LOOT" then
         if not OnLootMessage(arg1) then return end
     end
@@ -585,7 +598,7 @@ end)
 local opener = CreateFrame("Frame")
 opener:Hide()
 
--- Chosen from our own buttons: the vote is only listed once the chat line is in.
+-- Chosen from our own buttons, and perhaps waiting for your confirmation: it needs no window any more.
 hooksecurefunc("RollOnLoot", function(rollID)
     for _, roll in ipairs(rolls) do
         if roll.id == rollID then roll.chosen = true end
