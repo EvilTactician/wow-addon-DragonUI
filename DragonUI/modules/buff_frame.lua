@@ -324,6 +324,11 @@ local function SetBuffsCollapsed(collapsed)
             end
         end
     end
+
+    -- Lay the shown buffs out again, so Max Buff Rows applies now and not at the next buff change.
+    if not collapsed then
+        BuffFrame_UpdateAllBuffAnchors()
+    end
 end
 
 -- Create the collapse/expand toggle button
