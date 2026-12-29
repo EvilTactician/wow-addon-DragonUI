@@ -121,6 +121,27 @@ function PR.Get(unit)
 end
 
 -- ============================================================================
+-- FOR OTHER ADDONS (DragonUI.API, see modules/talents/api.lua)
+-- ============================================================================
+
+addon.API = addon.API or {}
+
+-- "TANK", "HEALER", "DAMAGER" or nil for "player" and "party1-4": what the party frames show.
+function addon.API.GetPartyRole(unit)
+    return PR.Get(unit)
+end
+
+-- Dresses a texture as a role's icon, in the art the party frames use. True when it's done.
+function addon.API.SetRoleIcon(texture, role)
+    local icons = UF.STATUS_ICONS and UF.STATUS_ICONS.roles[UF.GetStatusIconStyle()]
+    local coords = icons and icons[role]
+    if not coords then return false end
+    texture:SetTexture(UF.STATUS_ICONS.file)
+    texture:SetTexCoord(unpack(coords))
+    return true
+end
+
+-- ============================================================================
 -- REPAINTING
 -- ============================================================================
 

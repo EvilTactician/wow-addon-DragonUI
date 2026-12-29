@@ -3420,6 +3420,7 @@ local FARM_MODE_CHROME = {
     "MiniMapBattlefieldFrame",
     "DragonUI_MinimapSettingsButton",
     "DragonUI_MinimapIconCollector",
+    "JournalDungeonRecapMinimapButton",
 }
 
 function MinimapModule:ToggleFarmMode()

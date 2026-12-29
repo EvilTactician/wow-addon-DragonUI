@@ -6,7 +6,8 @@ local ns = TM.ns
 local L = addon.L
 
 -- Public talent-build API for other addons (e.g. JournalGearGuide saving its recommended builds).
--- Version 2 adds pet builds (SavePetTalentBuild, HasPetTalentBuild).
+-- Version 2 adds pet builds (SavePetTalentBuild, HasPetTalentBuild), version 3 the party's roles
+-- (GetPartyRole, SetRoleIcon, in modules/unitframes/party_roles.lua).
 -- Kept small and stable on purpose: callers rely on DragonUI.API, never on DragonUI's internals.
 -- Saved builds land in the same storage as imported ones, so they can be renamed, edited,
 -- deleted, shared and followed as a plan like any other.
@@ -18,7 +19,7 @@ local INDEX_LIMIT = 255
 
 addon.API = addon.API or {}
 local API = addon.API
-API.version = 2
+API.version = 3
 
 -- Cut to `limit` bytes without splitting a UTF-8 character.
 local function cutName(text, limit)
