@@ -1064,8 +1064,12 @@ local function ApplyItemLevelSystem()
         ItemLevelModule.hooks["Loot"] = true
     end
 
-    if not ItemLevelModule.hooks["LootRoll"] and GroupLootFrame_OnShow then
-        hooksecurefunc("GroupLootFrame_OnShow", UpdateLootRollFrame)
+    -- The windows keep their own reference to GroupLootFrame_OnShow, so a hook on it never runs.
+    if not ItemLevelModule.hooks["LootRoll"] and GroupLootFrame1 then
+        for i = 1, NUM_GROUP_LOOT_FRAMES or 4 do
+            local frame = _G["GroupLootFrame" .. i]
+            if frame then frame:HookScript("OnShow", UpdateLootRollFrame) end
+        end
         ItemLevelModule.hooks["LootRoll"] = true
     end
 

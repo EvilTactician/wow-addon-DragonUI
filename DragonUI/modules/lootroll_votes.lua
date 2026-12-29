@@ -418,6 +418,11 @@ local lines = {}
 local function FillRow(row, roll, now)
     row.roll = roll
     row.icon:SetTexture(roll.texture)
+    -- Journal: Gear Guide's upgrade arrow, which it keeps current by itself.
+    local gearGuide = _G.JournalGearGuide
+    if type(gearGuide) == "table" and type(gearGuide.IconArrow) == "function" then
+        gearGuide.IconArrow(row, row.icon, roll.link)
+    end
     local r, g, b = GetItemQualityColor(roll.quality)
     row.title:SetText(roll.name .. ((roll.count or 1) > 1 and (" x" .. roll.count) or ""))
     row.title:SetTextColor(r, g, b)
