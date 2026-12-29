@@ -9,7 +9,7 @@ local L = addon.L
 -- own window closes (Blizzard hides it as soon as you choose), until the winner is known.
 -- The 3.3.5 client reports other players' choices only as loot chat lines, so those are read
 -- with Blizzard's own (localized) message formats. Rolling stays Blizzard's: the only
--- RollOnLoot calls here are on rolls still without a window (Blizzard has four), and a
+-- RollOnLoot calls here are on rolls Blizzard never gave a window (it has four), and a
 -- bind-on-pickup item still asks for Blizzard's confirmation.
 -- =============================================================================
 
@@ -21,7 +21,6 @@ local BUTTON_SIZE = 22
 local KEEP_FINISHED = 10      -- seconds a decided roll stays listed
 local STALE_AFTER = 30        -- seconds past its timer a roll is dropped if no result arrived
 local TICK = 0.5
-local WINDOW_PAUSE = 1        -- seconds between a roll window closing and the next roll taking its place
 local RAID_NAME_LIMIT = 6     -- names listed per choice in a raid before "+N"
 
 local CHOICE_ICON = {
@@ -587,62 +586,6 @@ tracker:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
     Render()
 end)
-
--- =============================================================================
--- A WINDOW FOR WAITING ROLLS
--- Blizzard has four roll windows and never comes back to a roll that found them all taken, so
--- the oldest such roll gets a window once one is free. Not at once: it opens where the last
--- one just closed, and a second click there would choose for an item nobody has seen yet.
--- =============================================================================
-
-local opener = CreateFrame("Frame")
-opener:Hide()
-
--- Chosen from our own buttons, and perhaps waiting for your confirmation: it needs no window any more.
-hooksecurefunc("RollOnLoot", function(rollID)
-    for _, roll in ipairs(rolls) do
-        if roll.id == rollID then roll.chosen = true end
-    end
-end)
-
-local function HasFreeWindow()
-    for i = 1, NUM_GROUP_LOOT_FRAMES or 4 do
-        local frame = _G["GroupLootFrame" .. i]
-        if frame and not frame:IsShown() then return true end
-    end
-    return false
-end
-
-opener:SetScript("OnUpdate", function(self, elapsed)
-    self.wait = self.wait - elapsed
-    if self.wait > 0 then return end
-    self:Hide()
-    if not IsEnabled() then return end
-    local now, opened = GetTime(), false
-    for _, roll in ipairs(rolls) do
-        if not HasFreeWindow() then break end
-        -- The game has no info on a roll that is over.
-        if not roll.chosen and NeedsButtons(roll, now) and GetLootRollItemInfo(roll.id) then
-            GroupLootFrame_OpenNewFrame(roll.id, roll.duration * 1000)
-            opened = true
-        end
-    end
-    if opened then Render() end
-end)
-
-if GroupLootFrame_OpenNewFrame then
-    for i = 1, NUM_GROUP_LOOT_FRAMES or 4 do
-        local frame = _G["GroupLootFrame" .. i]
-        if frame then
-            -- Each closing starts the pause again, so nothing opens while you click through them.
-            frame:HookScript("OnHide", function()
-                if #rolls == 0 then return end
-                opener.wait = WINDOW_PAUSE
-                opener:Show()
-            end)
-        end
-    end
-end
 
 function addon.RefreshLootRollTracker()
     if tracker then Render() end
