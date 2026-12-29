@@ -262,6 +262,13 @@ raid = 10
 is('party1', nil, 'raid')
 raid = 0
 
+-- A /reload in a party styles the frames before the saved settings are in: no error, and nothing remembered.
+local saved = addon.db
+addon.db = { profile = {} }
+assert(addon.UF.PartyRoles.Get('party1') == 'HEALER', 'role before the saved settings')
+addon.db = saved
+assert(addon.UF.PartyRoles.Get('party1') == 'HEALER', 'and after them')
+
 -- The same roles and art for other addons.
 assert(addon.API.GetPartyRole('party1') == 'HEALER', 'shared role')
 UF_ICONS = { file = 'sheet', roles = { dragonui = { TANK = { 1, 2, 3, 4 } } } }

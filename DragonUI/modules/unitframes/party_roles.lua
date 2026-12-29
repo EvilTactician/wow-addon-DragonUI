@@ -88,9 +88,11 @@ local function OwnRole(unit, guid)
 end
 
 -- guid -> { given = the Dungeon Finder's role, own = their own role when it was given }; saved per character,
--- so a respec before a reload still counts after it.
+-- so a respec before a reload still counts after it. nil until the saved settings are in: after a /reload in a
+-- party the frames are already styled before that, and painted again once they are.
 local function Assigned()
-    local char = addon.db.char
+    local char = addon.db and addon.db.char
+    if not char then return nil end
     char.party_roles = char.party_roles or {}
     return char.party_roles
 end
@@ -104,6 +106,7 @@ function PR.Get(unit)
     local guid = UnitGUID(unit)
     if not guid then return given end
     local own, assigned = OwnRole(unit, guid), Assigned()
+    if not assigned then return given or own end
     if not given then
         assigned[guid] = nil
         return own
