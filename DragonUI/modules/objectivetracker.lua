@@ -538,6 +538,19 @@ local function unmuteRows()
     end
 end
 
+-- Alpha 0 hides their text but not a |T icon inside it, so a money line ("64g 28s 44c / 80g") left its
+-- coins floating, even after untracking: our untrack never runs their update, so the row goes stale.
+local function stripIcons()
+    for _, lines in ipairs({ WATCHFRAME_QUESTLINES, WATCHFRAME_ACHIEVEMENTLINES }) do
+        for _, line in pairs(lines) do
+            local text = line.text:GetText()
+            if text and string.find(text, "|T", 1, true) then
+                line.text:SetText((string.gsub(text, "|T.-|t", "")))
+            end
+        end
+    end
+end
+
 -- Borrowed WatchFrameItemN, like the POIs: their own OnClick is a secure UseQuestLogSpecialItem.
 local itemOwner = {}             -- button -> block it hangs on, false while parked
 local itemHooked = {}
@@ -614,6 +627,7 @@ end
 local function afterWatchFrameUpdate()
     if not OT.silenced then return end
     muteRows(WatchFrameLines)
+    stripIcons()
     for button, block in pairs(borrowed) do
         if block.poi == button and button:IsShown() then
             button:ClearAllPoints()
@@ -1177,6 +1191,7 @@ local function silenceBlizzardTracker()
     WatchFrame:EnableMouse(false)
     -- Rows a re-enable inherits would otherwise take clicks until Blizzard's next pass mutes them.
     muteRows(WatchFrameLines)
+    stripIcons()
 end
 
 -- Turning the module off has to hand the player back a working tracker, POI buttons included.
