@@ -3075,6 +3075,7 @@ local function SyncMinimapVisibility()
     local hoverFrames = { MinimapCluster }
     if Minimap then table.insert(hoverFrames, Minimap) end
     if iconCollector then table.insert(hoverFrames, iconCollector) end
+    if iconCollector and iconCollector.arrangeButton then table.insert(hoverFrames, iconCollector.arrangeButton) end
     addon.VisibilityFade.Register("minimap", MinimapCluster, {
         frames = extraFrames,
         hoverFrames = hoverFrames,

@@ -145,6 +145,14 @@ L["Keybinding mode deactivated."] = "Режим назначения клави�
 
 L["Minimap Buttons"] = "Кнопки миникарты"
 L["Left-click to show or hide minimap addon buttons."] = "ЛКМ, чтобы открыть кнопки аддонов миникарты."
+L["Arrange Buttons"] = "Упорядочить кнопки"
+L["Done"] = "Готово"
+L["Drag the icons into your own order and groups."] = "Перетаскивайте значки, чтобы задать свой порядок и группы."
+L["Ungrouped"] = "Без группы"
+L["Click to name"] = "Нажмите, чтобы назвать"
+L["Drop here for a new group"] = "Перетащите сюда для новой группы"
+L["Drag it to another spot or group."] = "Перетащите в другое место или группу."
+L["Right-click to put it back in its usual place."] = "ПКМ, чтобы вернуть на обычное место."
 L["Right-click to open DragonUI settings."] = "ПКМ, чтобы открыть настройки DragonUI."
 L["Shift-click to open Editor Mode."] = "Shift-клик, чтобы открыть режим редактора."
 

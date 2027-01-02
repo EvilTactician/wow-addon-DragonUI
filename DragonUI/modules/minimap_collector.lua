@@ -10,6 +10,7 @@ if not addon then return end
 
 local Collector = addon.MinimapCollector or {}
 addon.MinimapCollector = Collector
+local Groups = addon.MinimapCollectorGroups
 
 -- ----------------------------------------------------------------------------
 -- Cached globals
@@ -24,8 +25,7 @@ local SetPortraitToTexture = SetPortraitToTexture
 local hooksecurefunc = hooksecurefunc
 local pcall, tonumber, tostring, type, ipairs, unpack, select =
       pcall, tonumber, tostring, type, ipairs, unpack, select
-local mathmax, mathmin, mathfloor, mathceil =
-      math.max, math.min, math.floor, math.ceil
+local mathmax, mathmin = math.max, math.min
 local mathrad, mathdeg, mathcos, mathsin, mathpi =
       math.rad, math.deg, math.cos, math.sin, math.pi
 local mathatan2, mathatan = math.atan2, math.atan
@@ -571,6 +571,7 @@ local function RestoreOrigin(btn)
     btn.DragonUI_CollectorManaged = nil
     btn.DragonUI_ForceCollectorAlpha = nil
     btn.DragonUI_CollectorIndex = nil
+    btn.DragonUI_CollectorSlot = nil
     btn.DragonUI_CollectorRepositioning = nil
     if o.parent then btn:SetParent(o.parent) end
     if o.strata then btn:SetFrameStrata(o.strata) end
@@ -627,6 +628,7 @@ local function CollectEntries()
         entries[#entries + 1] = {
             title = (child.GetName and child:GetName()) or "Addon",
             button = child,
+            key = Groups.GetKey(child),
         }
     end
 
@@ -666,6 +668,7 @@ local function CreateCollectorFrame()
     c:Hide()
     c.isOpen = false
     frames.iconCollector = c
+    Groups.Attach(c, function() RefreshCollector() end, GetCfg)
     return c
 end
 
@@ -742,33 +745,12 @@ local function PositionCollector()
     if sbtn then c:SetPoint("TOPRIGHT", sbtn, "TOPLEFT", -5, 0) end
 end
 
-local function ResizeCollector(c, count)
-    local classic = GetStyle() == STYLE_CLASSIC
-    local skin    = IsSkinEnabled()
-
+local function ResizeCollector(c, count, layout)
     if count <= 0 then
-        if classic then c:SetSize(200, 60) else c:SetSize(30, 30) end
+        if GetStyle() == STYLE_CLASSIC then c:SetSize(200, 60) else c:SetSize(30, 30) end
         return
     end
-
-    if classic then
-        local perCol = 3
-        local cols = mathceil(count / perCol)
-        if skin then
-            c:SetSize(34 + cols * 24, mathmax(28, 13 + mathmin(count, perCol) * 24))
-        else
-            c:SetSize(42 + cols * 28, mathmax(30, 15 + mathmin(count, perCol) * 28))
-        end
-    else
-        local perRow = 5
-        local rows = mathceil(count / perRow)
-        local cols = mathmin(count, perRow)
-        if skin then
-            c:SetSize(cols * 28 + 12, rows * 28 + 12)
-        else
-            c:SetSize(cols * 31 + 14, rows * 31 + 14)
-        end
-    end
+    c:SetSize(layout.width, layout.height)
 end
 
 -- ----------------------------------------------------------------------------
@@ -914,31 +896,19 @@ HookButtonVisibility = function(btn)
     btn:HookScript("OnHide", OnHookedHide)
 end
 
-local function PositionCollectedButton(btn, c, index, skin)
-    if GetStyle() == STYLE_CLASSIC then
-        local perCol = 3
-        local row = (index - 1) % perCol
-        local col = mathfloor((index - 1) / perCol)
-        local spacing = skin and 24 or 28
-        local padding = skin and 5 or 6
-        local nudge   = skin and 3 or 0
-        local offX = -padding - col * spacing - nudge
-        local offY = -padding - row * spacing - nudge
-        btn:SetPoint("TOPRIGHT", c, "TOPRIGHT", offX, offY)
-        return
+-- The slot comes from Groups.Refresh; one with a cell size gets its button centred in it.
+local function PositionCollectedButton(btn, c)
+    local slot = btn.DragonUI_CollectorSlot
+    if not slot then return end
+    local offX, offY = slot.x, slot.y
+    if slot.cell then
+        local bw, bh = btn:GetSize()
+        if not bw or bw <= 0 then bw = 31 end
+        if not bh or bh <= 0 then bh = 31 end
+        offX = offX + (slot.cell - bw) * 0.5
+        offY = offY + (slot.cell - bh) * 0.5
     end
-
-    local perRow = 5
-    local col = (index - 1) % perRow
-    local row = mathfloor((index - 1) / perRow)
-    local cell = skin and 28 or 31
-    local pad  = skin and 6 or 7
-    local bw, bh = btn:GetSize()
-    if not bw or bw <= 0 then bw = 31 end
-    if not bh or bh <= 0 then bh = 31 end
-    local offX = -((col * cell) + pad + (cell - bw) * 0.5)
-    local offY = -((row * cell) + pad + (cell - bh) * 0.5)
-    btn:SetPoint("TOPRIGHT", c, "TOPRIGHT", offX, offY)
+    btn:SetPoint("TOPRIGHT", c, "TOPRIGHT", -offX, -offY)
 end
 
 local function EnforceCollectedButtonPlacement(btn)
@@ -968,7 +938,7 @@ local function EnforceCollectedButtonPlacement(btn)
     if not IsSkinEnabled() then
         ClampUnskinnedCollectorButton(btn)
     end
-    PositionCollectedButton(btn, c, btn.DragonUI_CollectorIndex or 1, IsSkinEnabled())
+    PositionCollectedButton(btn, c)
     btn:SetAlpha(1)
     ApplyCollectedButtonVisibility(btn, c)
     btn.DragonUI_CollectorRepositioning = nil
@@ -987,7 +957,7 @@ local function HookCollectedButtonPlacement(btn)
     hooksecurefunc(btn, "SetParent", OnCollectedButtonSetParent)
 end
 
-local function PlaceCollectedButton(btn, c, index)
+local function PlaceCollectedButton(btn, c, index, slot)
     if not btn or not c then return end
 
     local skin = IsSkinEnabled()
@@ -1005,6 +975,7 @@ local function PlaceCollectedButton(btn, c, index)
     btn:EnableMouse(true)
     btn.DragonUI_CollectorManaged = true
     btn.DragonUI_CollectorIndex = index
+    btn.DragonUI_CollectorSlot = slot
     btn.DragonUI_CollectorStyleKey = styleKey
     btn:SetParent(c)
     ApplyCollectorCompatibilityFix(btn, c)
@@ -1026,7 +997,7 @@ local function PlaceCollectedButton(btn, c, index)
         end
     end
 
-    PositionCollectedButton(btn, c, index, skin)
+    PositionCollectedButton(btn, c)
     HideWrapperFrame(btn)
 
     ApplyCollectedButtonVisibility(btn, c)
@@ -1081,12 +1052,13 @@ local function RefreshCollectorImpl()
     local entries = CollectEntries()
     ApplyCollectorStyle(c)
     PositionCollector()
-    ResizeCollector(c, #entries)
+    local layout = Groups.Refresh(entries, GetStyle() == STYLE_CLASSIC, IsSkinEnabled(), c.isOpen)
+    ResizeCollector(c, #entries, layout)
 
     local placed = {}
-    for i, e in ipairs(entries) do
-        PlaceCollectedButton(e.button, c, i)
-        placed[e.button] = true
+    for i, slot in ipairs(layout.cells) do
+        PlaceCollectedButton(slot.entry.button, c, i, slot)
+        placed[slot.entry.button] = true
     end
 
     ForEachChild(c, function(child)

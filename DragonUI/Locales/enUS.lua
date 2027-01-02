@@ -151,6 +151,14 @@ L["Minimap Decorations"] = true
 L["Native animated minimap decoration effects for DragonUI."] = true
 L["Minimap Buttons"] = true
 L["Left-click to show or hide minimap addon buttons."] = "Left-Click to open minimap buttons."
+L["Arrange Buttons"] = true
+L["Done"] = true
+L["Drag the icons into your own order and groups."] = true
+L["Ungrouped"] = true
+L["Click to name"] = true
+L["Drop here for a new group"] = true
+L["Drag it to another spot or group."] = true
+L["Right-click to put it back in its usual place."] = true
 L["Right-click to open DragonUI settings."] = true
 L["Shift-click to open Editor Mode."] = true
 
