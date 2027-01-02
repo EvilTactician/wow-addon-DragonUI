@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: |cff1784d1DragonUI|r
 ## Notes: |cffcaf7faRetail-inspired modular UI addon for WoW 3.3.5a (WotLK).|r
-## Version: 3.3.16
+## Version: 3.3.17
 ## Author: NeticSoul, EvilTactician
 ## SavedVariables: DragonUIDB
 ## OptionalDeps: Blizzard_TimeManager, Bartender4, ShadowedUnitFrames
@@ -21,6 +21,7 @@ libs\AceConsole-3.0\AceConsole-3.0.xml
 libs\AceComm-3.0\AceComm-3.0.xml
 libs\AceSerializer-3.0\AceSerializer-3.0.xml
 libs\LibDeflate\LibDeflate.lua
+libs\LibServerHealModifier-1.0\LibServerHealModifier-1.0.lua
 libs\LibHealComm-4.0\LibHealComm-4.0.xml
 libs\AbsorbsMonitor-1.0\AbsorbsMonitor-1.0.xml
 libs\LibSwingTimer-1.0\LibSwingTimer-1.0.lua

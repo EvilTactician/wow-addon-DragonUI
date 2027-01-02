@@ -1,5 +1,5 @@
 local major = "LibHealComm-4.0"
-local minor = 66
+local minor = 67 -- 66 plus LibServerHealModifier-1.0 (EvilTactician)
 assert(LibStub, string.format("%s requires LibStub.", major))
 
 local HealComm = LibStub:NewLibrary(major, minor)
@@ -2667,6 +2667,40 @@ function HealComm:OnInitialize()
 
 	-- Load all of the classes formulas and such
 	LoadClassData()
+
+	-- Servers can lower heals as they land (LibServerHealModifier-1.0): your own are corrected here, before they are
+	-- shown and sent.
+	do
+		local serverModifier = LibStub("LibServerHealModifier-1.0", true)
+		local calculateDirect, calculateHot = CalculateHealing, CalculateHotHealing
+
+		if( serverModifier and calculateDirect ) then
+			CalculateHealing = function(guid, spellName, spellRank)
+				local bitType, amount, ticks, extra = calculateDirect(guid, spellName, spellRank)
+				if( amount ) then
+					amount = math.ceil(amount * serverModifier:GetDirectModifier(guid, guidToUnit[guid]))
+				end
+				return bitType, amount, ticks, extra
+			end
+		end
+
+		if( serverModifier and calculateHot ) then
+			CalculateHotHealing = function(guid, spellID)
+				local bitType, amount, totalTicks, interval, bombAmount, hasVariableTicks = calculateHot(guid, spellID)
+				local modifier = serverModifier:GetPeriodicModifier()
+				if( type(amount) == "table" ) then
+					for i = 1, #amount do amount[i] = math.ceil(amount[i] * modifier) end
+				elseif( amount ) then
+					amount = math.ceil(amount * modifier)
+				end
+				-- The bloom at the end is a direct heal
+				if( bombAmount ) then
+					bombAmount = math.ceil(bombAmount * serverModifier:GetDirectModifier(guid, guidToUnit[guid]))
+				end
+				return bitType, amount, totalTicks, interval, bombAmount, hasVariableTicks
+			end
+		end
+	end
 	
 	-- Setup the metatables for average healing
 	for spell in pairs(spellData) do
