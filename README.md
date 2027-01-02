@@ -1,10 +1,10 @@
-# 🐉 DragonUI 3.3.12 for 3.3.5a
+# 🐉 DragonUI 3.3.15 for 3.3.5a
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-3.3.12-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
+[![Version](https://img.shields.io/badge/Version-3.3.15-green)](https://github.com/EvilTactician/wow-addon-DragonUI)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **A modular, retail-inspired UI addon for World of Warcraft 3.3.5a (Wrath of the Lich King).**
@@ -68,6 +68,9 @@ It is developed and tested on an AzerothCore server with playerbots and individu
   waypoint or share it with your party, raid, battleground or guild.
 - **Minimap**: pings stay on the spot that was pinged as you move, and quest givers can
   show as plain marks or on DragonUI's shields.
+- **Minimap button groups**: Ctrl-click the DragonUI minimap button to drag the collected
+  icons into your own order and groups, and again when done. Groups are split by a thin
+  line, with a name if you give them one.
 - **Dungeon maps**: click a dungeon or raid entrance on the world map to open that dungeon's
   map; the breadcrumb leads back to the zone and names the floors. Classic and Burning Crusade dungeons need a client
   with [Trimitor's map patch](https://github.com/Trimitor/WDM-patch), such as Project Reforged. With

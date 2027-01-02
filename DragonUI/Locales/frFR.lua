@@ -39,10 +39,18 @@ L["Copy Text"] = "Copier le texte"
 
 -- Minimap tooltip strings
 L["Minimap Buttons"] = "Boutons de minicarte"
-L["Left-click to show or hide minimap addon buttons."] = "Clic gauche pour ouvrir les boutons d'addon de la minicarte."
-L["Right-click to open DragonUI settings."] = "Clic droit pour ouvrir les parametres de DragonUI."
-L["Shift-click to open Editor Mode."] = "Maj-clic pour ouvrir le mode éditeur."
-L["Drag to move"] = "Glisser pour deplacer"
+L["Left-click: show the buttons"] = "Clic gauche : afficher les boutons"
+L["Left-click: hide the buttons"] = "Clic gauche : masquer les boutons"
+L["Right-click: DragonUI settings"] = "Clic droit : paramètres de DragonUI"
+L["Shift-click: Editor Mode"] = "Maj-clic : mode éditeur"
+L["Ctrl-click: arrange the buttons"] = "Ctrl-clic : organiser les boutons"
+L["Ctrl-click: finish arranging"] = "Ctrl-clic : terminer l'organisation"
+L["Drag: move this button"] = "Glisser : déplacer ce bouton"
+L["Drag: move to another spot or group"] = "Glisser : déplacer vers un autre emplacement ou groupe"
+L["Right-click: back to its usual place"] = "Clic droit : remettre à sa place habituelle"
+L["Ungrouped"] = "Sans groupe"
+L["Click to name"] = "Cliquer pour nommer"
+L["Drop here for a new group"] = "Déposer ici pour créer un groupe"
 
 -- Editor mode labels
 L["TargetCastbar"] = "Barre d'incantation de la cible"

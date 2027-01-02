@@ -146,9 +146,18 @@ L["Keybinding mode deactivated."] = "Modo de atajos desactivado."
 -- ============================================================================
 
 L["Minimap Buttons"] = "Botones del minimapa"
-L["Left-click to show or hide minimap addon buttons."] = "Clic izquierdo para abrir los botones de addons del minimapa."
-L["Right-click to open DragonUI settings."] = "Clic derecho para abrir la configuración de DragonUI."
-L["Shift-click to open Editor Mode."] = "Mayús-clic para abrir el modo editor."
+L["Left-click: show the buttons"] = "Clic izquierdo: mostrar los botones"
+L["Left-click: hide the buttons"] = "Clic izquierdo: ocultar los botones"
+L["Right-click: DragonUI settings"] = "Clic derecho: configuración de DragonUI"
+L["Shift-click: Editor Mode"] = "Mayús-clic: modo editor"
+L["Ctrl-click: arrange the buttons"] = "Ctrl-clic: organizar los botones"
+L["Ctrl-click: finish arranging"] = "Ctrl-clic: terminar de organizar"
+L["Drag: move this button"] = "Arrastrar: mover este botón"
+L["Drag: move to another spot or group"] = "Arrastrar: mover a otro lugar o grupo"
+L["Right-click: back to its usual place"] = "Clic derecho: volver a su lugar habitual"
+L["Ungrouped"] = "Sin grupo"
+L["Click to name"] = "Clic para nombrar"
+L["Drop here for a new group"] = "Suelta aquí para crear un grupo"
 
 -- ============================================================================
 -- EDITOR MODE LABELS (displayed on mover overlays)
@@ -216,7 +225,6 @@ L["Loot Roll"] = "Botín"
 L["Quest Tracker"] = "Misiones"
 
 -- Mover tooltip strings
-L["Drag to move"] = "Arrastra para mover"
 L["Click to reset"] = "Clic para reiniciar"
 L["Status Tooltip:"] = "Tooltip de estado:"
 L["Top"] = "Arriba"

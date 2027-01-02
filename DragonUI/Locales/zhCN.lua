@@ -141,9 +141,18 @@ L["Keybinding mode deactivated."] = "按键绑定模式已停用。"
 -- ============================================================================
 
 L["Minimap Buttons"] = "小地图按钮"
-L["Left-click to show or hide minimap addon buttons."] = "左键打开小地图按钮。"
-L["Right-click to open DragonUI settings."] = "右键打开 DragonUI 设置。"
-L["Shift-click to open Editor Mode."] = "Shift-左键打开编辑模式。"
+L["Left-click: show the buttons"] = "左键: 显示按钮"
+L["Left-click: hide the buttons"] = "左键: 隐藏按钮"
+L["Right-click: DragonUI settings"] = "右键: DragonUI 设置"
+L["Shift-click: Editor Mode"] = "Shift-点击: 编辑模式"
+L["Ctrl-click: arrange the buttons"] = "Ctrl-点击: 整理按钮"
+L["Ctrl-click: finish arranging"] = "Ctrl-点击: 完成整理"
+L["Drag: move this button"] = "拖动: 移动此按钮"
+L["Drag: move to another spot or group"] = "拖动: 移到其他位置或分组"
+L["Right-click: back to its usual place"] = "右键: 放回原来的位置"
+L["Ungrouped"] = "未分组"
+L["Click to name"] = "点击命名"
+L["Drop here for a new group"] = "拖到此处新建分组"
 
 -- ============================================================================
 -- 编辑模式标签
@@ -210,7 +219,6 @@ L["WeaponEnchants"] = "武器附魔"
 L["Loot Roll"] = "拾取掷骰"
 L["Quest Tracker"] = "任务追踪"
 
-L["Drag to move"] = "拖动以移动"
 L["Click to reset"] = "点击重置"
 L["Status Tooltip:"] = "状态提示："
 L["Top"] = "上"
