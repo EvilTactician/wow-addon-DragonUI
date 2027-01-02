@@ -540,28 +540,11 @@ local function DressZone(frame, zone, layout)
     if group then frame.header:Show() else frame.header:Hide() end
 end
 
-local function UpdateArrangeButton()
-    local button = chrome.arrangeButton
-    button.icon:SetTexture(arranging and "Interface\\Buttons\\UI-CheckBox-Check"
-        or "Interface\\Buttons\\UI-GuildButton-PublicNote-Up")
-end
-
-local function ArrangeButtonEnter(self)
-    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:SetText(arranging and L["Done"] or L["Arrange Buttons"])
-    if not arranging then
-        GameTooltip:AddLine(L["Drag the icons into your own order and groups."], GOLD_R, GOLD_G, GOLD_B, true)
-    end
-    GameTooltip:Show()
-end
-
--- The box changes size, so the button leaves the cursor: no tooltip until it is pointed at again.
-local function ToggleArranging()
+-- Turned on and off by Ctrl-click on the DragonUI minimap button; closing the box turns it off too.
+function Groups.ToggleArranging()
     if drag then return end
     chrome.nameBox:ClearFocus()
     arranging = not arranging
-    GameTooltip:Hide()
-    refresh()
 end
 
 -- Chrome hangs on a plain frame: buttons right under the collector would pass for collected ones.
@@ -582,19 +565,6 @@ function Groups.Attach(collector, refreshCollector, config)
     chrome.marker = FillTexture(overlay, "OVERLAY", GOLD_R, GOLD_G, GOLD_B, 1)
     chrome.marker:Hide()
     chrome.nameBox = CreateNameBox()
-
-    -- Outside the box's faded left edge, where no row of icons ever reaches.
-    local button = CreateFrame("Button", nil, chrome)
-    button:SetSize(16, 16)
-    button:SetPoint("BOTTOMRIGHT", collector, "BOTTOMLEFT", 0, 2)
-    button.icon = button:CreateTexture(nil, "ARTWORK")
-    button.icon:SetAllPoints(button)
-    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    button:SetScript("OnClick", ToggleArranging)
-    button:SetScript("OnEnter", ArrangeButtonEnter)
-    button:SetScript("OnLeave", HideTooltip)
-    chrome.arrangeButton = button
-    collector.arrangeButton = button
 end
 
 local function DrawDividers(layout)
@@ -642,7 +612,6 @@ local function DrawArrangeMode(layout)
         handle:SetPoint("TOPRIGHT", chrome, "TOPRIGHT", -cell.x, -cell.y)
     end
     HideFrom(chrome.handles, count + 1)
-    UpdateArrangeButton()
 end
 
 -- Returns the layout to place the buttons by: width, height and cells of entry, x, y and cell size.

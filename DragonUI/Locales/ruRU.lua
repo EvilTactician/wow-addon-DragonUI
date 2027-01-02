@@ -145,9 +145,7 @@ L["Keybinding mode deactivated."] = "Режим назначения клави�
 
 L["Minimap Buttons"] = "Кнопки миникарты"
 L["Left-click to show or hide minimap addon buttons."] = "ЛКМ, чтобы открыть кнопки аддонов миникарты."
-L["Arrange Buttons"] = "Упорядочить кнопки"
-L["Done"] = "Готово"
-L["Drag the icons into your own order and groups."] = "Перетаскивайте значки, чтобы задать свой порядок и группы."
+L["Ctrl-click to arrange the buttons, and again when done."] = "Ctrl-щелчок — упорядочить кнопки, ещё раз — закончить."
 L["Ungrouped"] = "Без группы"
 L["Click to name"] = "Нажмите, чтобы назвать"
 L["Drop here for a new group"] = "Перетащите сюда для новой группы"

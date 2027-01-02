@@ -180,8 +180,8 @@ assert(layout.height > plain, 'and only then takes space')
 
 -- Arrange mode through the widgets.
 local function aim(x, y) cursorX, cursorY = 1000 - x, 800 - y end
-local arrange = collector.arrangeButton
-local chrome = arrange.parent
+local chrome
+for _, w in ipairs(made) do if w.parent == collector then chrome = w end end
 assert(chrome.level < 1 + 2, 'chrome stays below the collected buttons')
 local function handle(key)
     for _, h in ipairs(chrome.handles) do
@@ -199,7 +199,8 @@ local function dragTo(key, x, y)
     assert(not chrome.scripts.OnUpdate, 'nothing runs after a drag')
 end
 same(handle('a'), nil, 'no handles outside arrange mode')
-arrange.scripts.OnClick(arrange)
+Groups.ToggleArranging()
+refresh()
 assert(handle('a') and layout.zones, 'arrange mode is on')
 local zones = layout.zones
 dragTo('e', 20, zones[3].y + 10)
@@ -297,6 +298,40 @@ addon.MinimapCollector:Refresh()
 same(spot(launchers[3]), 'TOPRIGHT -38 -7', 'the gap closes')
 same(spot(launchers[2]), 'TOPRIGHT -7 -58', 'its own block under the line and the name')
 same(#addon.db.profile.minimap.collector_groups[1].items, 2, 'an addon that is off stays in its group')
+
+-- Ctrl-click on the minimap button: on, off with the box left open, and opening a closed box.
+local ctrl = false
+function IsShiftKeyDown() return false end
+function IsControlKeyDown() return ctrl end
+addon.After = noop
+addon.MinimapCollector:UpdateSettingsButton()
+local gear = module.frames.settingsButton
+local function click(withCtrl)
+    ctrl = withCtrl
+    gear.scripts.OnClick(gear, 'LeftButton')
+    if box.scripts.OnUpdate then box.scripts.OnUpdate(box, 1) end
+end
+local function zonesShown()
+    local _, _, frame = box:GetChildren()
+    for _, w in ipairs(made) do if w.parent == box and w.zones then frame = w end end
+    local count = 0
+    for _, zone in ipairs(frame.zones) do if zone.shown then count = count + 1 end end
+    return count
+end
+click(true)
+same(zonesShown(), 3, 'Ctrl-click arranges')
+click(true)
+same(zonesShown(), 0, 'Ctrl-click again is done')
+same(box.isOpen, true, 'and the box stays open')
+click(true)
+click(false)
+same(box.isOpen, false, 'a plain click closes it')
+click(false)
+same(zonesShown(), 0, 'and it opens normally next time')
+click(false)
+click(true)
+same(box.isOpen, true, 'Ctrl-click opens a closed box')
+same(zonesShown(), 3, 'ready to arrange')
 addon.MinimapCollector:Restore()
 same(launchers[2].parent, Minimap, 'restored to the map')
 

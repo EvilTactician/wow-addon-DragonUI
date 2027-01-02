@@ -1117,6 +1117,19 @@ local function ToggleCollector()
     RefreshCollector()
 end
 
+-- Opens the box for it when closed; a second time ends arranging and leaves the box open.
+local function ToggleArranging()
+    if not IsEnabled() then return end
+    local c = CreateCollectorFrame()
+    if not c then return end
+    Groups.ToggleArranging()
+    if not c.isOpen then
+        c.isOpen = true
+        c.DragonUI_PendingTransition = "open"
+    end
+    RefreshCollector()
+end
+
 -- ----------------------------------------------------------------------------
 -- Settings button scripts (named, no closures over local btn)
 -- ----------------------------------------------------------------------------
@@ -1136,7 +1149,7 @@ local function OnSettingsClick(self, mouseBtn)
             addon.EditorMode:Toggle()
         end
     else
-        ToggleCollector()
+        if IsControlKeyDown() then ToggleArranging() else ToggleCollector() end
         UpdateHighlightStyle(self)
         -- The tooltip was placed for the old box; place it again next frame, once the box has its new rect.
         if GameTooltip and GameTooltip:IsOwned(self) then
@@ -1193,6 +1206,7 @@ function OnSettingsEnter(self)
         or "Left-Click to open minimap buttons.", 1, 0.82, 0, true)
     GameTooltip:AddLine(L["Right-click to open DragonUI settings."], 1, 0.82, 0, true)
     GameTooltip:AddLine(L["Shift-click to open Editor Mode."], 1, 0.82, 0, true)
+    GameTooltip:AddLine(L["Ctrl-click to arrange the buttons, and again when done."], 1, 0.82, 0, true)
     if style == STYLE_DUI then
         GameTooltip:AddLine(L["Drag to move"], 0.7, 0.7, 0.7, true)
     end
