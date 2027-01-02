@@ -144,15 +144,18 @@ L["Keybinding mode deactivated."] = "Tastenbelegungsmodus deaktiviert."
 -- ============================================================================
 
 L["Minimap Buttons"] = "Minikarten-Schaltflachen"
-L["Left-click to show or hide minimap addon buttons."] = "Linksklick, um Minikarten-Addon-Schaltflachen zu offnen."
-L["Ctrl-click to arrange the buttons, and again when done."] = "Strg-Klick, um die Schaltflächen anzuordnen, und erneut, wenn du fertig bist."
+L["Left-click: show the buttons"] = "Linksklick: Schaltflächen anzeigen"
+L["Left-click: hide the buttons"] = "Linksklick: Schaltflächen ausblenden"
+L["Right-click: DragonUI settings"] = "Rechtsklick: DragonUI-Einstellungen"
+L["Shift-click: Editor Mode"] = "Umschalt-Klick: Editor-Modus"
+L["Ctrl-click: arrange the buttons"] = "Strg-Klick: Schaltflächen anordnen"
+L["Ctrl-click: finish arranging"] = "Strg-Klick: Anordnen beenden"
+L["Drag: move this button"] = "Ziehen: diese Schaltfläche verschieben"
+L["Drag: move to another spot or group"] = "Ziehen: an eine andere Stelle oder in eine andere Gruppe"
+L["Right-click: back to its usual place"] = "Rechtsklick: zurück an den üblichen Platz"
 L["Ungrouped"] = "Nicht gruppiert"
 L["Click to name"] = "Klicken zum Benennen"
 L["Drop here for a new group"] = "Hier ablegen für eine neue Gruppe"
-L["Drag it to another spot or group."] = "Ziehe es an eine andere Stelle oder in eine andere Gruppe."
-L["Right-click to put it back in its usual place."] = "Rechtsklick, um es an seinen üblichen Platz zurückzulegen."
-L["Right-click to open DragonUI settings."] = "Rechtsklick, um DragonUI-Einstellungen zu offnen."
-L["Shift-click to open Editor Mode."] = "Umschalt-Klick, um den Editor-Modus zu öffnen."
 
 -- ============================================================================
 -- EDITOR MODE LABELS (displayed on mover overlays)
@@ -220,7 +223,6 @@ L["Loot Roll"] = "Beute würfeln"
 L["Quest Tracker"] = "Questverfolgung"
 
 -- Mover tooltip strings
-L["Drag to move"] = "Ziehen zum Verschieben"
 L["Click to reset"] = "Klick zum Zurücksetzen"
 L["Status Tooltip:"] = "Status-Tooltip:"
 L["Top"] = "Oben"

@@ -150,15 +150,18 @@ L["Keybinding mode deactivated."] = true
 L["Minimap Decorations"] = true
 L["Native animated minimap decoration effects for DragonUI."] = true
 L["Minimap Buttons"] = true
-L["Left-click to show or hide minimap addon buttons."] = "Left-Click to open minimap buttons."
-L["Ctrl-click to arrange the buttons, and again when done."] = true
+L["Left-click: show the buttons"] = true
+L["Left-click: hide the buttons"] = true
+L["Right-click: DragonUI settings"] = true
+L["Shift-click: Editor Mode"] = true
+L["Ctrl-click: arrange the buttons"] = true
+L["Ctrl-click: finish arranging"] = true
+L["Drag: move this button"] = true
+L["Drag: move to another spot or group"] = true
+L["Right-click: back to its usual place"] = true
 L["Ungrouped"] = true
 L["Click to name"] = true
 L["Drop here for a new group"] = true
-L["Drag it to another spot or group."] = true
-L["Right-click to put it back in its usual place."] = true
-L["Right-click to open DragonUI settings."] = true
-L["Shift-click to open Editor Mode."] = true
 
 -- ============================================================================
 -- EDITOR MODE LABELS (displayed on mover overlays)
@@ -226,7 +229,6 @@ L["Loot Roll"] = true
 L["Quest Tracker"] = true
 
 -- Mover tooltip strings
-L["Drag to move"] = true
 L["Click to reset"] = true
 L["Status Tooltip:"] = true
 L["Top"] = true

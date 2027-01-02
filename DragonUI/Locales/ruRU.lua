@@ -144,15 +144,18 @@ L["Keybinding mode deactivated."] = "Режим назначения клави�
 -- ============================================================================
 
 L["Minimap Buttons"] = "Кнопки миникарты"
-L["Left-click to show or hide minimap addon buttons."] = "ЛКМ, чтобы открыть кнопки аддонов миникарты."
-L["Ctrl-click to arrange the buttons, and again when done."] = "Ctrl-щелчок — упорядочить кнопки, ещё раз — закончить."
+L["Left-click: show the buttons"] = "ЛКМ: показать кнопки"
+L["Left-click: hide the buttons"] = "ЛКМ: скрыть кнопки"
+L["Right-click: DragonUI settings"] = "ПКМ: настройки DragonUI"
+L["Shift-click: Editor Mode"] = "Shift-щелчок: режим редактора"
+L["Ctrl-click: arrange the buttons"] = "Ctrl-щелчок: упорядочить кнопки"
+L["Ctrl-click: finish arranging"] = "Ctrl-щелчок: закончить"
+L["Drag: move this button"] = "Перетаскивание: переместить эту кнопку"
+L["Drag: move to another spot or group"] = "Перетаскивание: в другое место или группу"
+L["Right-click: back to its usual place"] = "ПКМ: вернуть на обычное место"
 L["Ungrouped"] = "Без группы"
 L["Click to name"] = "Нажмите, чтобы назвать"
 L["Drop here for a new group"] = "Перетащите сюда для новой группы"
-L["Drag it to another spot or group."] = "Перетащите в другое место или группу."
-L["Right-click to put it back in its usual place."] = "ПКМ, чтобы вернуть на обычное место."
-L["Right-click to open DragonUI settings."] = "ПКМ, чтобы открыть настройки DragonUI."
-L["Shift-click to open Editor Mode."] = "Shift-клик, чтобы открыть режим редактора."
 
 -- ============================================================================
 -- EDITOR MODE LABELS (displayed on mover overlays)
@@ -220,7 +223,6 @@ L["Loot Roll"] = "Розыгрыш добычи"
 L["Quest Tracker"] = "Трекер заданий"
 
 -- Mover tooltip strings
-L["Drag to move"] = "Перетащите для перемещения"
 L["Click to reset"] = "Клик для сброса"
 L["Status Tooltip:"] = "Подсказка статуса:"
 L["Top"] = "Сверху"

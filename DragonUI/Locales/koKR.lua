@@ -144,15 +144,18 @@ L["Keybinding mode deactivated."] = "단축키 모드가 꺼졌습니다."
 -- ============================================================================
 
 L["Minimap Buttons"] = "미니맵 버튼"
-L["Left-click to show or hide minimap addon buttons."] = "왼쪽 클릭으로 미니맵 애드온 버튼을 엽니다."
-L["Ctrl-click to arrange the buttons, and again when done."] = "Ctrl-클릭하면 버튼을 정리하고, 다시 클릭하면 완료합니다."
+L["Left-click: show the buttons"] = "왼쪽 클릭: 버튼 표시"
+L["Left-click: hide the buttons"] = "왼쪽 클릭: 버튼 숨기기"
+L["Right-click: DragonUI settings"] = "오른쪽 클릭: DragonUI 설정"
+L["Shift-click: Editor Mode"] = "Shift-클릭: 편집 모드"
+L["Ctrl-click: arrange the buttons"] = "Ctrl-클릭: 버튼 정리"
+L["Ctrl-click: finish arranging"] = "Ctrl-클릭: 정리 완료"
+L["Drag: move this button"] = "끌기: 이 버튼 이동"
+L["Drag: move to another spot or group"] = "끌기: 다른 위치나 그룹으로 이동"
+L["Right-click: back to its usual place"] = "오른쪽 클릭: 원래 자리로 되돌리기"
 L["Ungrouped"] = "그룹 없음"
 L["Click to name"] = "클릭하여 이름 지정"
 L["Drop here for a new group"] = "여기에 놓아 새 그룹 만들기"
-L["Drag it to another spot or group."] = "다른 위치나 그룹으로 끌어 옮깁니다."
-L["Right-click to put it back in its usual place."] = "오른쪽 클릭하면 원래 자리로 돌아갑니다."
-L["Right-click to open DragonUI settings."] = "오른쪽 클릭으로 DragonUI 설정을 엽니다."
-L["Shift-click to open Editor Mode."] = "Shift-클릭으로 편집 모드를 엽니다."
 
 -- ============================================================================
 -- EDITOR MODE LABELS (displayed on mover overlays)
@@ -220,7 +223,6 @@ L["Loot Roll"] = "전리품 주사위"
 L["Quest Tracker"] = "퀘스트 추적기"
 
 -- Mover tooltip strings
-L["Drag to move"] = "끌어서 이동"
 L["Click to reset"] = "클릭으로 초기화"
 L["Status Tooltip:"] = "상태 툴팁:"
 L["Top"] = "위"

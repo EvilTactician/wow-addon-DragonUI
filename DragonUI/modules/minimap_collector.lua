@@ -1202,13 +1202,13 @@ function OnSettingsEnter(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     end
     GameTooltip:SetText(L["Minimap Buttons"])
-    GameTooltip:AddLine((L and L["Left-click to show or hide minimap addon buttons."])
-        or "Left-Click to open minimap buttons.", 1, 0.82, 0, true)
-    GameTooltip:AddLine(L["Right-click to open DragonUI settings."], 1, 0.82, 0, true)
-    GameTooltip:AddLine(L["Shift-click to open Editor Mode."], 1, 0.82, 0, true)
-    GameTooltip:AddLine(L["Ctrl-click to arrange the buttons, and again when done."], 1, 0.82, 0, true)
+    local box = GetCollector()
+    Groups.AddClickLine(box and box.isOpen and L["Left-click: hide the buttons"] or L["Left-click: show the buttons"])
+    Groups.AddClickLine(L["Right-click: DragonUI settings"])
+    Groups.AddClickLine(L["Shift-click: Editor Mode"])
+    Groups.AddClickLine(Groups.IsArranging() and L["Ctrl-click: finish arranging"] or L["Ctrl-click: arrange the buttons"])
     if style == STYLE_DUI then
-        GameTooltip:AddLine(L["Drag to move"], 0.7, 0.7, 0.7, true)
+        Groups.AddClickLine(L["Drag: move this button"])
     end
     GameTooltip:Show()
 end

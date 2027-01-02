@@ -322,6 +322,13 @@ end
 local chrome, refresh, getConfig
 local arranging = false
 local drag
+
+-- Tooltip line in PlayerbotControl's style: what to press in light blue, what it does in white.
+function Groups.AddClickLine(text)
+    GameTooltip:AddLine((text:gsub("^[^:]+:", "|cff66ccff%0|r")), 1, 1, 1, true)
+end
+
+function Groups.IsArranging() return arranging end
 local current = {}
 
 local function FillTexture(parent, layer, r, g, b, a)
@@ -426,8 +433,8 @@ local function HandleEnter(handle)
     GameTooltip:SetOwner(handle, "ANCHOR_LEFT")
     GameTooltip:SetText(LabelFor(handle.entry.button))
     if handle.entry.key then
-        GameTooltip:AddLine(L["Drag it to another spot or group."], GOLD_R, GOLD_G, GOLD_B, true)
-        GameTooltip:AddLine(L["Right-click to put it back in its usual place."], GOLD_R, GOLD_G, GOLD_B, true)
+        Groups.AddClickLine(L["Drag: move to another spot or group"])
+        Groups.AddClickLine(L["Right-click: back to its usual place"])
     end
     GameTooltip:Show()
 end

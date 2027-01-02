@@ -318,7 +318,18 @@ local function zonesShown()
     for _, zone in ipairs(frame.zones) do if zone.shown then count = count + 1 end end
     return count
 end
+-- The button's tooltip says what each click does right now.
+local lines
+function GameTooltip:AddLine(text, r, g, b) lines[#lines + 1] = text .. ' ' .. r .. g .. b end
+local function tooltip()
+    lines = {}
+    gear.scripts.OnEnter(gear)
+    return table.concat(lines, '/')
+end
+assert(tooltip():find('|cff66ccffLeft-click:|r hide the buttons 111/', 1, true), 'open: left-click hides')
+assert(tooltip():find('|cff66ccffCtrl-click:|r arrange the buttons 111', 1, true), 'blue click, white action')
 click(true)
+assert(tooltip():find('|r finish arranging', 1, true), 'arranging: Ctrl-click finishes')
 same(zonesShown(), 3, 'Ctrl-click arranges')
 click(true)
 same(zonesShown(), 0, 'Ctrl-click again is done')
